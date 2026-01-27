@@ -6,3 +6,6 @@ export { default as RecipientsService } from './RecipientsService';
 export { default as StatusesService } from './StatusesService';
 export { default as TemplateMessagesService } from './TemplateMessagesService';
 export { default as SubTemplatesService } from './SubTemplatesService';
+export { default as FlowsService } from './FlowsService';
+export { default as FlowNodesService } from './FlowNodesService';
+export { default as FlowNodeTypesService } from './FlowNodeTypesService';

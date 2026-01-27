@@ -34,3 +34,23 @@ export default function dateFormatter(dateString, format = 'full') {
     }
   }
 }
+
+export function formatDateTime(isoString) {
+  const date = new Date(isoString);
+
+  date.setHours(date.getHours() + 7);
+
+  const dateFormatter = new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+
+  const timeFormatter = new Intl.DateTimeFormat('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+
+  return `${dateFormatter.format(date)} (${timeFormatter.format(date)})`;
+}

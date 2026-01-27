@@ -22,4 +22,12 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
   }
+
+  .edge-delete-btn,
+  .edge-delete-btn:hover,
+  .edge-delete-btn:active {
+    transition: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+  }
 }

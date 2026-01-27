@@ -1,9 +1,13 @@
 import { create } from 'zustand';
 import { addEdge, applyNodeChanges, applyEdgeChanges } from 'reactflow';
 
-export const useFlowStore = create((set, get) => ({
+const initialState = {
   nodes: [],
-  edges: [],
+  edges: []
+};
+
+export const useFlowStore = create((set, get) => ({
+  ...initialState,
 
   loadFlow: (flow) => {
     set({
@@ -12,12 +16,25 @@ export const useFlowStore = create((set, get) => ({
     });
   },
 
-  setNodes: (changes) =>
+  reset: () => set(initialState),
+
+  removeNode: (nodeId) =>
+    set((state) => ({
+      nodes: state.nodes.filter((n) => n.id !== nodeId),
+      edges: state.edges.filter((e) => e.source !== nodeId && e.target !== nodeId)
+    })),
+
+  onNodesChange: (changes) =>
     set({
       nodes: applyNodeChanges(changes, get().nodes)
     }),
 
-  setEdges: (changes) =>
+  addEdgeLocal: (edge) =>
+    set({
+      edges: [...get().edges, edge]
+    }),
+
+  onEdgesChange: (changes) =>
     set({
       edges: applyEdgeChanges(changes, get().edges)
     }),

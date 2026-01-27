@@ -7,6 +7,7 @@ enum Modul {
   CAMPAIGNS = 'Campaign',
   BOT_NUMBERS = 'Kontak Bot',
   RECIPIENTTYPES = 'Tipe Recipient',
+  FLOWS = 'FLow',
   STATUS = 'Status',
   MESSAGE = 'Pesan',
   TEMPLATE_MESSAGE = 'Template Message',

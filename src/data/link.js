@@ -48,7 +48,7 @@ export const dashboardLink = [
     children: [
       { path: '/tenant/dashboard/messages', label: 'Messages', element: Dashboard.Messages },
       { path: '/tenant/dashboard/phones', label: 'Phones', element: Dashboard.Phones },
-      { path: '/tenant/dashboard/flow', label: 'Flow', element: Dashboard.Flow }
+      { path: '/tenant/dashboard/flows', label: 'Flow', element: Dashboard.Flows }
     ]
   }
 ].map((item) => ({

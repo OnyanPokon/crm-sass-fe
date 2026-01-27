@@ -1,0 +1,213 @@
+import { DataTable, DataTableHeader } from '@/components';
+import Modul from '@/constants/Modul';
+import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
+import { DatabaseOutlined, DeleteOutlined, EditOutlined, ExclamationOutlined } from '@ant-design/icons';
+import { Badge, Button, Card, Space } from 'antd';
+import { FlowsService, PhonesService } from '@/services';
+import React from 'react';
+import { toSlug } from '@/utils/toSlug';
+import { flowFormFields } from './FormFields';
+import { useNavigate } from 'react-router-dom';
+import { formatDateTime } from '@/utils/dateFormatter';
+
+const modulName = Modul.FLOWS;
+
+const Flows = () => {
+  const modal = useCrudModal();
+  const { success, error } = useNotification();
+  const { execute, ...getAllFlows } = useService(FlowsService.getAll);
+  const storeFlow = useService(FlowsService.store);
+  const updateFlow = useService(FlowsService.update);
+  const deleteFlow = useService(FlowsService.delete);
+  const { execute: fetchPhones, ...getAllPhones } = useService(PhonesService.getAll);
+
+  const navigate = useNavigate();
+
+  const pagination = usePagination({ totalData: getAllFlows.totalData });
+
+  const fetchFlows = React.useCallback(() => {
+    execute({
+      page: pagination.page,
+      perPage: pagination.perPage
+    });
+  }, [execute, pagination.page, pagination.perPage]);
+
+  React.useEffect(() => {
+    fetchFlows();
+    fetchPhones();
+  }, [fetchFlows, fetchPhones]);
+
+  const flows = getAllFlows.data ?? [];
+  const phones = getAllPhones.data ?? [];
+
+  const column = [
+    {
+      title: 'Nama',
+      dataIndex: 'nama',
+      sorter: (a, b) => a.nama.length - b.nama.length,
+      searchable: true
+    },
+    {
+      title: 'Deskripsi',
+      dataIndex: 'deskripsi',
+      sorter: (a, b) => a.deskripsi.length - b.deskripsi.length,
+      searchable: true
+    },
+    {
+      title: 'Status',
+      dataIndex: 'is_active',
+      sorter: (a, b) => a.is_active.length - b.is_active.length,
+      searchable: true,
+      render: (record) =>
+        (() => {
+          let status;
+          switch (record) {
+            case true:
+              status = <Badge status="processing" text="Aktif" />;
+              break;
+            case false:
+              status = <Badge status="error" text="Non Aktif" />;
+              break;
+          }
+          return status;
+        })()
+    },
+    {
+      title: 'Aksi',
+      render: (_, record) => (
+        <Space size="small">
+          <Button
+            icon={<EditOutlined />}
+            variant="outlined"
+            color="primary"
+            onClick={() => {
+              modal.edit({
+                title: `Edit ${modulName}`,
+                data: record,
+                formFields: flowFormFields({ options: { phones } }),
+                onSubmit: async (values) => {
+                  const { message, isSuccess } = await updateFlow.execute(record.id, { ...values, slug: toSlug(values.nama) });
+                  if (isSuccess) {
+                    success('Berhasil', message);
+                    fetchFlows({ page: pagination.page, perPage: pagination.perPage });
+                  } else {
+                    error('Gagal', message);
+                  }
+                  return isSuccess;
+                }
+              });
+            }}
+          />
+          <Button
+            icon={<DeleteOutlined />}
+            variant="outlined"
+            color="danger"
+            onClick={() => {
+              modal.delete.default({
+                title: `Delete ${modulName}`,
+                onSubmit: async (values) => {
+                  const { message, isSuccess } = await deleteFlow.execute(record.id, values);
+                  if (isSuccess) {
+                    success('Berhasil', message);
+                    fetchFlows({ page: pagination.page, perPage: pagination.perPage });
+                  } else {
+                    error('Gagal', message);
+                  }
+                  return isSuccess;
+                }
+              });
+            }}
+          />
+          <Button
+            icon={<ExclamationOutlined />}
+            variant="outlined"
+            color="primary"
+            onClick={() => {
+              modal.show.description({
+                title: record.nama,
+                data: [
+                  {
+                    key: 'nama',
+                    label: `Nama ${modulName}`,
+                    children: record.nama
+                  },
+                  {
+                    key: 'deskripsi',
+                    label: `Deskripsi ${modulName}`,
+                    children: record.deskripsi
+                  },
+                  {
+                    key: 'is_active',
+                    label: `Status ${modulName}`,
+                    children: (() => {
+                      let status;
+                      switch (record.is_active) {
+                        case true:
+                          status = <Badge status="processing" text="Aktif" />;
+                          break;
+                        case false:
+                          status = <Badge status="error" text="Non Aktif" />;
+                          break;
+                      }
+                      return status;
+                    })()
+                  },
+                  {
+                    key: 'waktu_mulai',
+                    label: `Waktu Mulai ${modulName}`,
+                    children: formatDateTime(record.waktu_mulai)
+                  },
+                  {
+                    key: 'waktu_selesai',
+                    label: `Waktu Selesai ${modulName}`,
+                    children: formatDateTime(record.waktu_selesai)
+                  }
+                ]
+              });
+            }}
+          />
+          <Button
+            icon={<DatabaseOutlined />}
+            variant="outlined"
+            color="primary"
+            onClick={() => {
+              navigate(`/tenant/dashboard/flows/${record.id}`);
+            }}
+          />
+        </Space>
+      )
+    }
+  ];
+
+  const onCreate = () => {
+    modal.create({
+      title: `Tambah ${modulName}`,
+      formFields: flowFormFields({ options: { phones } }),
+      onSubmit: async (values) => {
+        console.log(values);
+        const { message, isSuccess } = await storeFlow.execute({
+          ...values,
+          waktu_mulai: values.waktu_mulai.format('YYYY-MM-DD HH:mm:ss'),
+          waktu_selesai: values.waktu_selesai.format('YYYY-MM-DD HH:mm:ss')
+        });
+        if (isSuccess) {
+          success('Berhasil', message);
+          fetchFlows({ page: pagination.page, perPage: pagination.perPage });
+        } else {
+          error('Gagal', message);
+        }
+        return isSuccess;
+      }
+    });
+  };
+  return (
+    <Card>
+      <DataTableHeader onStore={onCreate} modul={modulName} />
+      <div className="w-full max-w-full overflow-x-auto">
+        <DataTable data={flows} columns={column} loading={getAllFlows.isLoading} pagination={pagination} />
+      </div>
+    </Card>
+  );
+};
+
+export default Flows;
