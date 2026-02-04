@@ -18,3 +18,4 @@ export { default as TemplateMessages } from './tenants/TemplateMessages/Template
 export { default as SubTemplates } from './tenants/TemplateMessages/SubTemplates';
 export { default as Messages } from './tenants/Messages/Messages';
 export { default as Flows } from './tenants/Flows/FLows.jsx';
+export { default as FlowRecipients } from './tenants/Flows/FlowRecipients';

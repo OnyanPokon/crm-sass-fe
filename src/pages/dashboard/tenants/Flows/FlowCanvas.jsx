@@ -1,8 +1,9 @@
+/* eslint-disable no-unused-vars */
 import ReactFlow, { Background, Controls } from 'reactflow';
 import 'reactflow/dist/style.css';
 
 import { useFlowStore } from '@/store/flow.store';
-import { Badge, Button, Card, FloatButton, Menu, Modal, Typography } from 'antd';
+import { Badge, Button, Card, FloatButton, Form, Input, Menu, Modal, Tabs, Typography } from 'antd';
 import { InfoOutlined, MenuOutlined, PlusOutlined } from '@ant-design/icons';
 import React from 'react';
 import { BaseNode } from '@/components';
@@ -13,6 +14,13 @@ import { mapFlowNodesToEdges, mapFlowNodesToReactFlowNodes } from '@/utils/mapFl
 import { FlowNodes as FlowNodeModel } from '@/models';
 import DeletableEdge from '@/components/dashboard/Flow/DeleteAbleEdge';
 import { formatDateTime } from '@/utils/dateFormatter';
+import PhoneNodeFormFields from './NodeFormFields/PhoneNodeFormFields';
+import FilterNodeFormFields from './NodeFormFields/FilterNodeFormFields';
+import RecipientTypeNodeFormFields from './NodeFormFields/RecipientTypeNodeFormFields';
+import ConditionsFormFields from './NodeFormFields/ConditionsFormFields';
+import { useForm } from 'antd/es/form/Form';
+import TextArea from 'antd/es/input/TextArea';
+import PromtFormFields from './NodeFormFields/PromtFormFields';
 
 const nodeTypes = {
   base: BaseNode
@@ -27,6 +35,7 @@ export default function FlowCanvas() {
   const { flowId } = useParams();
   const { success, error } = useNotification();
   const crudModal = useCrudModal();
+  const [form] = useForm();
 
   const [activeMenuKey, setActiveMenuKey] = React.useState('wa_input');
   const [modal, setModal] = React.useState({ open: false, modalData: null });
@@ -70,8 +79,6 @@ export default function FlowCanvas() {
   const flowNodeTypeMap = React.useMemo(() => {
     return Object.fromEntries(FlowNodeTypes.map((type) => [type.id, type]));
   }, [FlowNodeTypes]);
-
-  console.log(edges, 'outside');
 
   const handleDeleteEdge = React.useCallback(
     async ({ edgeId, target }) => {
@@ -126,13 +133,34 @@ export default function FlowCanvas() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flowId]);
 
-  const handleAddToCanvas = async (type) => {
+  const handleAddToCanvas = async (type, values) => {
+    const deepCleanObject = (obj) => {
+      if (Array.isArray(obj)) {
+        return obj.filter((v) => v !== undefined && v !== null);
+      }
+
+      if (obj && typeof obj === 'object') {
+        return Object.fromEntries(
+          Object.entries(obj)
+            .map(([key, value]) => [key, deepCleanObject(value)])
+            .filter(([_, value]) => {
+              if (value === undefined || value === null) return false;
+              if (Array.isArray(value) && value.length === 0) return false;
+              if (typeof value === 'object' && Object.keys(value).length === 0) return false;
+              return true;
+            })
+        );
+      }
+
+      return obj;
+    };
+
     const res = await storeFlowNodes.execute({
-      nama: type.nama,
+      nama: values.nama,
       id_flow: flowId,
       id_flow_node: null,
       id_flow_node_type: type.id,
-      opsi: {},
+      opsi: deepCleanObject(values),
       posisi: { x: 100, y: 100 }
     });
 
@@ -148,6 +176,8 @@ export default function FlowCanvas() {
     addNode(rfNode);
 
     setModal({ open: false, modalData: null });
+    fetchFlowNodes({ id: flowId });
+    form.resetFields();
     success('Berhasil', res.message);
 
     return true;
@@ -178,8 +208,6 @@ export default function FlowCanvas() {
     },
     [updateFlowNode, addEdgeLocal, handleDeleteEdge]
   );
-
-  console.log(detailFlow);
 
   return (
     <div className="relative h-full flex-1">
@@ -250,17 +278,76 @@ export default function FlowCanvas() {
       <Modal open={modal.open} onCancel={() => setModal({ open: false, modalData: null })} footer={null} title="Tambah Node Baru" width={800}>
         <div className="mt-4 grid w-full grid-cols-6 gap-x-5">
           <div className="col-span-2 w-full">
-            <Menu selectedKeys={[activeMenuKey]} onClick={({ key }) => setActiveMenuKey(key)} items={FlowNodeTypes.map((item) => ({ key: item.tipe, icon: <MenuOutlined />, label: item.nama }))} />
+            <Menu
+              selectedKeys={[activeMenuKey]}
+              onClick={({ key }) => {
+                setActiveMenuKey(key);
+                form.resetFields();
+              }}
+              items={FlowNodeTypes.map((item) => ({ key: item.tipe, icon: <MenuOutlined />, label: item.nama }))}
+            />
           </div>
           <div className="col-span-4 w-full">
             {activeMenuData && (
               <Card className="mb-4">
                 <div className="flex flex-col">
                   <Typography.Title level={5}>{activeMenuData.nama} Node</Typography.Title>
-                  <Typography.Text className="mb-8 text-xs">{activeMenuData.deskripsi}</Typography.Text>
-                  <Button variant="outlined" color="primary" className="w-fit" onClick={() => handleAddToCanvas(activeMenuData)}>
-                    Tambah Pada Canvas
-                  </Button>
+                  <Typography.Text className="mb-4 text-xs">{activeMenuData.deskripsi}</Typography.Text>
+                  <Form form={form} layout="vertical" onFinish={(values) => handleAddToCanvas(activeMenuData, values)}>
+                    <Form.Item
+                      label="Nama node"
+                      name={'nama'}
+                      className="m-0"
+                      rules={[
+                        {
+                          required: true,
+                          message: `Nama node harus diisi`
+                        }
+                      ]}
+                    >
+                      <Input placeholder="Masukan Nama Node" size="large" />
+                    </Form.Item>
+                    <Tabs>
+                      {(activeMenuData.tipe === 'wa_input' || activeMenuData.tipe === 'wa_output') && (
+                        <>
+                          <Tabs.TabPane tab="Phone" key="phone">
+                            <PhoneNodeFormFields />
+                          </Tabs.TabPane>
+                          <Tabs.TabPane tab="filter" key="filter">
+                            <FilterNodeFormFields />
+                          </Tabs.TabPane>
+                          <Tabs.TabPane tab="Tipe Recipan" key="tipe_recipient">
+                            <RecipientTypeNodeFormFields />
+                          </Tabs.TabPane>
+                        </>
+                      )}
+                      {activeMenuData.tipe === 'if' && (
+                        <>
+                          <Tabs.TabPane tab="phone" key="phone">
+                            <PhoneNodeFormFields />
+                          </Tabs.TabPane>
+                          <Tabs.TabPane tab="Kondisi" key="kondisi">
+                            <ConditionsFormFields data={flowNodes} />
+                          </Tabs.TabPane>
+                        </>
+                      )}
+                      {activeMenuData.tipe === 'ai' && (
+                        <>
+                          <Tabs.TabPane tab="phone" key="phone">
+                            <PhoneNodeFormFields />
+                          </Tabs.TabPane>
+                          <Tabs.TabPane tab="AI" key="ai">
+                            <PromtFormFields />
+                          </Tabs.TabPane>
+                        </>
+                      )}
+                    </Tabs>
+                    <Form.Item className="mt-8">
+                      <Button variant="outlined" color="primary" className="w-fit" htmlType="submit">
+                        Tambah Pada Canvas
+                      </Button>
+                    </Form.Item>
+                  </Form>
                 </div>
               </Card>
             )}

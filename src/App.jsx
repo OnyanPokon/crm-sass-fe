@@ -8,7 +8,7 @@ import { RouterProvider } from 'react-router';
 import './index.css';
 import { flattenLandingLinks } from './utils/landingLink';
 import { Notfound } from './pages/result';
-import { CreateCampaign, Inbox, ManageBroadcast, SubTemplates, TemplateMessages } from './pages/dashboard';
+import { CreateCampaign, FlowRecipients, Inbox, ManageBroadcast, SubTemplates, TemplateMessages } from './pages/dashboard';
 import FlowCanvas from './pages/dashboard/tenants/Flows/FlowCanvas';
 
 function App() {
@@ -64,7 +64,8 @@ function App() {
             { path: '/tenant/dashboard/campaigns/create', element: <CreateCampaign /> },
             { path: '/tenant/dashboard/inbox/:phoneId', element: <Inbox /> },
             { path: '/tenant/dashboard/template_messages/:templateMessageId', element: <SubTemplates /> },
-            { path: '/tenant/dashboard/flows/:flowId', element: <FlowCanvas /> }
+            { path: '/tenant/dashboard/flows/:flowId', element: <FlowCanvas /> },
+            { path: '/tenant/dashboard/flows/:flowId/recipients', element: <FlowRecipients /> }
           ]
         },
         {

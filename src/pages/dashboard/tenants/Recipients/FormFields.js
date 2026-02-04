@@ -28,13 +28,13 @@ export const recipientTypesFormFields = () => [
 
 export const recipientsFormFields = ({ options }) => [
   {
-    label: `Nama ${Modul.RECIPIENTTYPES}`,
+    label: `Nama ${Modul.RECIPIENTS}`,
     name: 'nama',
     type: InputType.TEXT,
     rules: [
       {
         required: true,
-        message: `Nama ${Modul.RECIPIENTTYPES} harus diisi`
+        message: `Nama ${Modul.RECIPIENTS} harus diisi`
       }
     ]
   },

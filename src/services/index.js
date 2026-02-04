@@ -9,3 +9,5 @@ export { default as SubTemplatesService } from './SubTemplatesService';
 export { default as FlowsService } from './FlowsService';
 export { default as FlowNodesService } from './FlowNodesService';
 export { default as FlowNodeTypesService } from './FlowNodeTypesService';
+export { default as FlowRecipientTypesService } from './FlowRecipientTypesService';
+export { default as FlowRecipientsService } from './FlowRecipientsService';

@@ -16,7 +16,6 @@ export function mapFlowNodesToReactFlowNodes(flowNodes, typeMap) {
         nodeType: typeMeta?.tipe,
         title: node.nama,
         description: typeMeta?.deskripsi,
-        icon: `/image_asset/${typeMeta?.tipe}.png`,
         options: node.opsi
       }
     };

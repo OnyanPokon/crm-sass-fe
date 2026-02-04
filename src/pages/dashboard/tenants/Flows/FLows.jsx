@@ -1,14 +1,15 @@
 import { DataTable, DataTableHeader } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
-import { DatabaseOutlined, DeleteOutlined, EditOutlined, ExclamationOutlined } from '@ant-design/icons';
-import { Badge, Button, Card, Space } from 'antd';
+import { DatabaseOutlined, DeleteOutlined, EditOutlined, ExclamationOutlined, UserOutlined } from '@ant-design/icons';
+import { Badge, Button, Card, Space, Tabs } from 'antd';
 import { FlowsService, PhonesService } from '@/services';
 import React from 'react';
 import { toSlug } from '@/utils/toSlug';
 import { flowFormFields } from './FormFields';
 import { useNavigate } from 'react-router-dom';
 import { formatDateTime } from '@/utils/dateFormatter';
+import FlowRecipientTypes from './FlowRecipientTypes';
 
 const modulName = Modul.FLOWS;
 
@@ -77,6 +78,7 @@ const Flows = () => {
       render: (_, record) => (
         <Space size="small">
           <Button
+            shape="round"
             icon={<EditOutlined />}
             variant="outlined"
             color="primary"
@@ -99,6 +101,7 @@ const Flows = () => {
             }}
           />
           <Button
+            shape="round"
             icon={<DeleteOutlined />}
             variant="outlined"
             color="danger"
@@ -119,6 +122,7 @@ const Flows = () => {
             }}
           />
           <Button
+            shape="round"
             icon={<ExclamationOutlined />}
             variant="outlined"
             color="primary"
@@ -167,11 +171,21 @@ const Flows = () => {
             }}
           />
           <Button
+            shape="round"
             icon={<DatabaseOutlined />}
             variant="outlined"
             color="primary"
             onClick={() => {
               navigate(`/tenant/dashboard/flows/${record.id}`);
+            }}
+          />
+          <Button
+            shape="round"
+            icon={<UserOutlined />}
+            variant="outlined"
+            color="primary"
+            onClick={() => {
+              navigate(`/tenant/dashboard/flows/${record.id}/recipients`);
             }}
           />
         </Space>
@@ -202,10 +216,17 @@ const Flows = () => {
   };
   return (
     <Card>
-      <DataTableHeader onStore={onCreate} modul={modulName} />
-      <div className="w-full max-w-full overflow-x-auto">
-        <DataTable data={flows} columns={column} loading={getAllFlows.isLoading} pagination={pagination} />
-      </div>
+      <Tabs>
+        <Tabs.TabPane tab="Flow" key="flow">
+          <DataTableHeader onStore={onCreate} modul={modulName} />
+          <div className="w-full max-w-full overflow-x-auto">
+            <DataTable data={flows} columns={column} loading={getAllFlows.isLoading} pagination={pagination} />
+          </div>
+        </Tabs.TabPane>
+        <Tabs.TabPane tab="Tipe Recipient" key="tipe">
+          <FlowRecipientTypes />
+        </Tabs.TabPane>
+      </Tabs>
     </Card>
   );
 };

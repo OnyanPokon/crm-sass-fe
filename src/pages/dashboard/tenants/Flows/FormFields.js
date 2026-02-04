@@ -96,3 +96,57 @@ export const flowFormFields = ({ options }) => [
     }))
   }
 ];
+
+export const flowRecipientTypeFormFields = () => [
+  {
+    label: `Nama ${Modul.FLOW_RECIPIENTTYPES}`,
+    name: 'nama',
+    type: InputType.TEXT,
+    rules: [
+      {
+        required: true,
+        message: `Nama ${Modul.FLOW_RECIPIENTTYPES} harus diisi`
+      }
+    ]
+  },
+  {
+    label: `Deskripsi ${Modul.FLOW_RECIPIENTTYPES}`,
+    name: 'deskripsi',
+    type: InputType.LONGTEXT,
+    rules: [
+      {
+        required: true,
+        message: `Deskripsi ${Modul.FLOW_RECIPIENTTYPES} harus diisi`
+      }
+    ]
+  }
+];
+
+export const flowRecipientFormFields = () => [
+  {
+    label: `Nama ${Modul.FLOW_RECIPIENTS}`,
+    name: 'nama',
+    type: InputType.TEXT,
+    rules: [
+      {
+        required: true,
+        message: `Nama ${Modul.FLOW_RECIPIENTS} harus diisi`
+      }
+    ]
+  },
+  {
+    label: `Nomor telp ${Modul.FLOW_RECIPIENTS}`,
+    name: 'nomor',
+    type: InputType.TEXT,
+    rules: [
+      {
+        required: true,
+        message: `Nomor telp ${Modul.FLOW_RECIPIENTS} harus diisi`
+      },
+      {
+        pattern: /^62[0-9]{7,13}$/,
+        message: 'Nomor telepon harus diawali dengan 62 dan berisi 9–15 digit angka!'
+      }
+    ]
+  }
+];
