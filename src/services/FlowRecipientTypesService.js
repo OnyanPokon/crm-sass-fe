@@ -58,7 +58,7 @@ export default class FlowRecipientTypesService {
    * }>}
    */
   static async delete(id, token) {
-    return await api.delete(`/flow-node-recipent-type/delete/${id}`, { token });
+    return await api.delete(`/flow-node-recipent-type/${id}`, { token });
   }
 
   /**

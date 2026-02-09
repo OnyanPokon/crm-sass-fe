@@ -89,7 +89,7 @@ export default class FlowsService {
    * }>}
    */
   static async delete(id, token) {
-    return await api.delete(`/flow/delete/${id}`, { token });
+    return await api.delete(`/flow/${id}`, { token });
   }
 
   /**

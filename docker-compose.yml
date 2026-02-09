@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: crm-sass:latest
+    container_name: crm-sass
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
