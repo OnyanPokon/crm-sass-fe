@@ -27,6 +27,7 @@ const VariablePicker = ({ onSelect }) => {
   const handleMouseDown = (e, variable) => {
     e.preventDefault();
     e.stopPropagation();
+
     onSelect(variable);
   };
 
@@ -42,8 +43,8 @@ const VariablePicker = ({ onSelect }) => {
               {fields.length > 0 ? (
                 <div className="flex w-full flex-wrap gap-2">
                   {fields.map((field, index) => (
-                    <Button key={index} onMouseDown={(e) => handleMouseDown(e, `{${field}}`)}>
-                      {field}
+                    <Button key={index} onMouseDown={(e) => handleMouseDown(e, `{${item.id}.${field}}`)}>
+                      {item.nama}.{field}
                     </Button>
                   ))}
                 </div>

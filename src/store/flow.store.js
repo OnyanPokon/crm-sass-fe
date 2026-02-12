@@ -47,5 +47,20 @@ export const useFlowStore = create((set, get) => ({
   addNode: (node) =>
     set({
       nodes: [...get().nodes, node]
-    })
+    }),
+
+  updateNodeData: (nodeId, newData) =>
+    set((state) => ({
+      nodes: state.nodes.map((node) =>
+        node.id === nodeId
+          ? {
+              ...node,
+              data: {
+                ...node.data,
+                ...newData
+              }
+            }
+          : node
+      )
+    }))
 }));

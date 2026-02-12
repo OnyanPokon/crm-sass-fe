@@ -150,3 +150,32 @@ export const flowRecipientFormFields = () => [
     ]
   }
 ];
+
+export const nodeFilterFormFields = () => [
+  {
+    label: `Start With`,
+    name: '',
+    type: InputType.TEXT,
+    rules: [
+      {
+        required: true,
+        message: `Nama ${Modul.FLOW_RECIPIENTS} harus diisi`
+      }
+    ]
+  },
+  {
+    label: `Nomor telp ${Modul.FLOW_RECIPIENTS}`,
+    name: 'nomor',
+    type: InputType.TEXT,
+    rules: [
+      {
+        required: true,
+        message: `Nomor telp ${Modul.FLOW_RECIPIENTS} harus diisi`
+      },
+      {
+        pattern: /^62[0-9]{7,13}$/,
+        message: 'Nomor telepon harus diawali dengan 62 dan berisi 9–15 digit angka!'
+      }
+    ]
+  }
+];

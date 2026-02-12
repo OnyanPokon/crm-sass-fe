@@ -12,8 +12,6 @@ export default function EditSubTemplateForm({ data, fetch }) {
   const modal = useCrudModal();
   const { success, error } = useNotification();
 
-  console.log(data);
-
   return (
     <div className="grid w-full grid-cols-12 gap-6">
       <div className="col-span-5 flex w-full items-center justify-center p-4">

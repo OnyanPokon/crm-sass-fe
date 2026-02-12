@@ -27,22 +27,26 @@ export default function DeletableEdge({ id, sourceX, sourceY, targetX, targetY, 
 
       {selected && (
         <EdgeLabelRenderer>
-          <Button
-            className="edge-delete-btn"
+          <div
             style={{
               position: 'absolute',
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
               pointerEvents: 'all'
             }}
-            icon={<CloseOutlined className="text-xs" />}
-            size="small"
-            shape="circle"
-            danger
-            onClick={(e) => {
-              e.stopPropagation();
-              data.onDelete({ edgeId: id, target: data.target });
-            }}
-          />
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <Button
+              icon={<CloseOutlined />}
+              size="small"
+              shape="circle"
+              danger
+              type="primary"
+              onClick={(e) => {
+                e.stopPropagation();
+                data.onDelete({ edgeId: id });
+              }}
+            />
+          </div>
         </EdgeLabelRenderer>
       )}
     </>

@@ -323,9 +323,6 @@ export default function FlowCanvas() {
                       )}
                       {activeMenuData.tipe === 'if' && (
                         <>
-                          <Tabs.TabPane tab="phone" key="phone">
-                            <PhoneNodeFormFields />
-                          </Tabs.TabPane>
                           <Tabs.TabPane tab="Kondisi" key="kondisi">
                             <ConditionsFormFields data={flowNodes} />
                           </Tabs.TabPane>
@@ -333,9 +330,6 @@ export default function FlowCanvas() {
                       )}
                       {activeMenuData.tipe === 'ai' && (
                         <>
-                          <Tabs.TabPane tab="phone" key="phone">
-                            <PhoneNodeFormFields />
-                          </Tabs.TabPane>
                           <Tabs.TabPane tab="AI" key="ai">
                             <PromtFormFields />
                           </Tabs.TabPane>
