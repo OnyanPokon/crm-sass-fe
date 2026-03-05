@@ -230,19 +230,18 @@ const Flows = () => {
     });
   };
   return (
-    <Card>
-      <Tabs>
-        <Tabs.TabPane tab="Flow" key="flow">
-          <DataTableHeader onStore={onCreate} modul={modulName} />
+    <Tabs>
+      <Tabs.TabPane tab="Flow" key="flow">
+        <Card title={<DataTableHeader onStore={onCreate} modul={modulName} />}>
           <div className="w-full max-w-full overflow-x-auto">
             <DataTable data={flows} columns={column} loading={getAllFlows.isLoading} pagination={pagination} />
           </div>
-        </Tabs.TabPane>
-        <Tabs.TabPane tab="Tipe Recipient" key="tipe">
-          <FlowRecipientTypes />
-        </Tabs.TabPane>
-      </Tabs>
-    </Card>
+        </Card>
+      </Tabs.TabPane>
+      <Tabs.TabPane tab="Tipe Recipient" key="tipe">
+        <FlowRecipientTypes />
+      </Tabs.TabPane>
+    </Tabs>
   );
 };
 

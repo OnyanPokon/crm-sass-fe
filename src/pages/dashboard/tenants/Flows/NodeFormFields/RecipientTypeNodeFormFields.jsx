@@ -17,7 +17,7 @@ const RecipientTypeNodeFormFields = () => {
   const recipientTypes = getAllFlowRecipientTypes.data ?? [];
   return (
     <div className="flex h-56 flex-col gap-y-3 overflow-y-auto">
-      <Form.Item label="Tipe Recipan" name="recipient_type_ids" className="m-0">
+      <Form.Item label="Tipe Recipan" name="flow_node_recipent_type_ids" className="m-0">
         <Select mode="multiple" placeholder="Tambahkan id tipe recipient" size="large">
           {recipientTypes.map((item) => (
             <Select.Option key={item.id} value={item.id}>

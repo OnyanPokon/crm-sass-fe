@@ -15,16 +15,16 @@ export default function DeletableEdge({ id, sourceX, sourceY, targetX, targetY, 
 
   return (
     <>
+      <path d={edgePath} fill="none" strokeOpacity={0} strokeWidth={20} className="react-flow__edge-interaction" style={{ pointerEvents: 'stroke', cursor: 'pointer' }} />
       <path
         id={id}
         d={edgePath}
         className="react-flow__edge-path"
         style={{
           strokeWidth: selected ? 4 : 3,
-          pointerEvents: 'stroke'
+          pointerEvents: 'none'
         }}
       />
-
       {selected && (
         <EdgeLabelRenderer>
           <div
@@ -43,7 +43,10 @@ export default function DeletableEdge({ id, sourceX, sourceY, targetX, targetY, 
               type="primary"
               onClick={(e) => {
                 e.stopPropagation();
-                data.onDelete({ edgeId: id });
+                data.onDelete({
+                  edgeId: id,
+                  target: data.target
+                });
               }}
             />
           </div>

@@ -1,8 +1,8 @@
-import { DataTable } from '@/components';
+import { DataTable, DataTableHeader } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
-import { ClockCircleOutlined, DeleteOutlined, ExclamationOutlined, PlusOutlined, ScheduleOutlined, ThunderboltOutlined } from '@ant-design/icons';
-import { Button, Card, Image, Space, Typography } from 'antd';
+import { ClockCircleOutlined, DeleteOutlined, ExclamationOutlined, ScheduleOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { Button, Card, Image, Skeleton, Space } from 'antd';
 import React from 'react';
 import { InputType } from '@/constants';
 import dayjs from 'dayjs';
@@ -178,6 +178,7 @@ const Messages = () => {
         <Space size="small">
           <Button
             icon={<ExclamationOutlined />}
+            shape="circle"
             variant="outlined"
             color="primary"
             onClick={() => {
@@ -232,6 +233,7 @@ const Messages = () => {
           />
           <Button
             icon={<DeleteOutlined />}
+            shape="circle"
             variant="outlined"
             color="danger"
             onClick={() => {
@@ -257,18 +259,12 @@ const Messages = () => {
 
   return (
     <div className="grid w-full grid-cols-12 gap-4">
-      <Card className="col-span-12 w-full">
-        <div className="mb-6">
-          <Typography.Title level={5}>Data {Modul.MESSAGE}</Typography.Title>
-        </div>
-        <div className="mb-6 flex flex-col-reverse justify-end gap-2 empty:hidden md:flex-row">
-          <Button icon={<PlusOutlined />} color="primary" variant="solid" onClick={() => handleMenuClick()}>
-            Tambah
-          </Button>
-        </div>
-        <div className="w-full max-w-full overflow-x-auto">
-          <DataTable data={messages} columns={column} loading={getAllMessages.isLoading} pagination={pagination} />
-        </div>
+      <Card title={<DataTableHeader modul={Modul.MESSAGE} onStore={handleMenuClick} />} className="col-span-12 w-full">
+        <Skeleton loading={getAllMessages.isLoading}>
+          <div className="w-full max-w-full overflow-x-auto">
+            <DataTable data={messages} columns={column} loading={getAllMessages.isLoading} pagination={pagination} />
+          </div>
+        </Skeleton>
       </Card>
     </div>
   );

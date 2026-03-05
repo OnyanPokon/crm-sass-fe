@@ -2,7 +2,7 @@ import { DataTable, DataTableHeader } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { Button, Space } from 'antd';
+import { Button, Card, Space } from 'antd';
 import React from 'react';
 import { flowRecipientTypeFormFields } from './FormFields';
 import { FlowRecipientTypesService, FlowsService } from '@/services';
@@ -163,12 +163,11 @@ const FlowRecipientTypes = () => {
     });
   };
   return (
-    <>
-      <DataTableHeader onStore={onCreate} modul={modulName} />
+    <Card title={<DataTableHeader onStore={onCreate} modul={modulName} />}>
       <div className="w-full max-w-full overflow-x-auto">
         <DataTable data={flowRecipientTypes} columns={column} loading={getAllFlowRecipientTypes.isLoading} pagination={pagination} />
       </div>
-    </>
+    </Card>
   );
 };
 

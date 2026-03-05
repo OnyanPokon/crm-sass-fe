@@ -2,7 +2,7 @@ import { DataTable, DataTableHeader } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { DatabaseOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { Button, Card, Space, Tooltip } from 'antd';
+import { Button, Card, Skeleton, Space, Tooltip } from 'antd';
 import React from 'react';
 import { TemplateMessagesService } from '@/services';
 import { templateMessageFormFields } from './FormFields';
@@ -44,6 +44,7 @@ const TemplateMessages = () => {
         <Space size="small">
           <Button
             icon={<EditOutlined />}
+            shape="circle"
             variant="outlined"
             color="primary"
             onClick={() => {
@@ -66,6 +67,7 @@ const TemplateMessages = () => {
           />
           <Button
             icon={<DeleteOutlined />}
+            shape="circle"
             variant="outlined"
             color="danger"
             onClick={() => {
@@ -85,7 +87,7 @@ const TemplateMessages = () => {
             }}
           />
           <Tooltip>
-            <Button icon={<DatabaseOutlined />} variant="outlined" color="primary" onClick={() => navigate(window.location.pathname + '/' + record.id)} />
+            <Button shape="circle" icon={<DatabaseOutlined />} variant="outlined" color="primary" onClick={() => navigate(window.location.pathname + '/' + record.id)} />
           </Tooltip>
         </Space>
       )
@@ -109,11 +111,12 @@ const TemplateMessages = () => {
     });
   };
   return (
-    <Card>
-      <DataTableHeader onStore={onCreate} modul={Modul.TEMPLATE_MESSAGE} />
-      <div className="w-full max-w-full overflow-x-auto">
-        <DataTable data={templateMessages} columns={column} loading={getAllTemplateMessages.isLoading} pagination={pagination} />
-      </div>
+    <Card title={<DataTableHeader onStore={onCreate} modul={Modul.TEMPLATE_MESSAGE} />}>
+      <Skeleton loading={getAllTemplateMessages.isLoading}>
+        <div className="w-full max-w-full overflow-x-auto">
+          <DataTable data={templateMessages} columns={column} loading={getAllTemplateMessages.isLoading} pagination={pagination} />
+        </div>
+      </Skeleton>
     </Card>
   );
 };

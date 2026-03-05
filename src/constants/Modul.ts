@@ -13,7 +13,8 @@ enum Modul {
   STATUS = 'Status',
   MESSAGE = 'Pesan',
   TEMPLATE_MESSAGE = 'Template Message',
-  SUB_TEMPLATE = 'Sub Template Message'
+  SUB_TEMPLATE = 'Sub Template Message',
+  PHONE = 'Phone'
 }
 
 export default Modul;

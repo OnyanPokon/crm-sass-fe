@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
 import { Handle, Position } from 'reactflow';
-import { RobotOutlined, LoginOutlined, ExportOutlined, DeleteOutlined, InfoOutlined, CheckCircleOutlined, FlagOutlined, EditOutlined } from '@ant-design/icons';
+import { RobotOutlined, LoginOutlined, ExportOutlined, DeleteOutlined, InfoOutlined, CheckCircleOutlined, FlagOutlined, EditOutlined, NodeExpandOutlined } from '@ant-design/icons';
 import { Button, Card, Descriptions, Drawer, Form, Input, Popover, Tabs, Tooltip } from 'antd';
 import { useCrudModal, useNotification, useService } from '@/hooks';
 import { FlowNodesService, FlowNodeTypesService } from '@/services';
@@ -12,7 +12,6 @@ import FilterNodeFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields
 import RecipientTypeNodeFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/RecipientTypeNodeFormFields';
 import ConditionsFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/ConditionsFormFields';
 import PromptFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/PromtFormFields';
-import { data, useParams } from 'react-router-dom';
 import { useForm } from 'antd/es/form/Form';
 import { mapFlowNodesToReactFlowNodes } from '@/utils/mapFlowNodesToReactFlowNodes';
 import { FlowNodes as FlowNodeModel } from '@/models';
@@ -33,6 +32,10 @@ const NODE_META = {
   if: {
     color: 'border-yellow-500',
     icon: <FlagOutlined />
+  },
+  classification: {
+    color: 'border-red-500',
+    icon: <NodeExpandOutlined />
   }
 };
 
@@ -40,16 +43,13 @@ export default function BaseNode({ data }) {
   const { updateNodeData } = useFlowStore();
   const deleteFlowNode = useService(FlowNodesService.delete);
   const updateFlowNode = useService(FlowNodesService.update);
-  const { flowId } = useParams();
-  const { execute: fetchFlowNodes, ...getAllFlowNodes } = useService(FlowNodesService.getAllByFlowId);
   const { execute: fetchFlowNodeTypes, ...getAllFlowNodeTypes } = useService(FlowNodeTypesService.getAll);
 
   React.useEffect(() => {
     fetchFlowNodeTypes();
-    fetchFlowNodes({ id: flowId });
-  }, [fetchFlowNodeTypes, fetchFlowNodes, flowId]);
+  }, [fetchFlowNodeTypes]);
 
-  const { removeNode } = useFlowStore();
+  const { removeNode, nodes } = useFlowStore();
   const modal = useCrudModal();
   const { success, error } = useNotification();
   const meta = NODE_META[data.nodeType] || {};
@@ -62,9 +62,15 @@ export default function BaseNode({ data }) {
     return Object.fromEntries(FlowNodeTypes.map((type) => [type.id, type]));
   }, [FlowNodeTypes]);
 
+  // Use nodes from store directly instead of fetching from API inside each node
   const flowNodes = React.useMemo(() => {
-    return getAllFlowNodes.data ?? [];
-  }, [getAllFlowNodes.data]);
+    return nodes.map((n) => ({
+      id: n.id,
+      nama: n.data.title,
+      id_flow_node_type: n.data.nodeTypeId,
+      opsi: n.data.options
+    }));
+  }, [nodes]);
 
   const [open, setOpen] = React.useState(false);
 
@@ -168,6 +174,7 @@ export default function BaseNode({ data }) {
         title: values.nama,
         options: deepCleanObject(values)
       });
+      modal.close();
     } else {
       error('Gagal', message);
     }
@@ -232,9 +239,6 @@ export default function BaseNode({ data }) {
                               <Tabs.TabPane tab="filter" key="filter">
                                 <FilterNodeFormFields />
                               </Tabs.TabPane>
-                              <Tabs.TabPane tab="Tipe Recipan" key="tipe_recipient">
-                                <RecipientTypeNodeFormFields />
-                              </Tabs.TabPane>
                             </>
                           )}
                           {data.nodeType === 'if' && (
@@ -249,11 +253,21 @@ export default function BaseNode({ data }) {
                           )}
                           {data.nodeType === 'ai' && (
                             <>
-                              <Tabs.TabPane tab="phone" key="phone">
-                                <PhoneNodeFormFields />
-                              </Tabs.TabPane>
                               <Tabs.TabPane tab="AI" key="ai">
                                 <PromptFormFields />
+                                <Form.Item name="phone_ids" hidden initialValue={['']}>
+                                  <Input type="hidden" />
+                                </Form.Item>
+                              </Tabs.TabPane>
+                            </>
+                          )}
+                          {data.nodeType === 'classification' && (
+                            <>
+                              <Tabs.TabPane tab="Tipe Recipan Flow" key="flow_recipient_type">
+                                <RecipientTypeNodeFormFields />
+                              </Tabs.TabPane>
+                              <Tabs.TabPane tab="Phone" key="phone">
+                                <PhoneNodeFormFields />
                               </Tabs.TabPane>
                             </>
                           )}
@@ -291,18 +305,19 @@ export default function BaseNode({ data }) {
             }}
           />
         )}
-
-        <Handle
-          type="source"
-          position={Position.Right}
-          style={{
-            width: 10,
-            height: 10,
-            background: '#555',
-            borderRadius: 2,
-            right: '-7px'
-          }}
-        />
+        {data.nodeType !== 'wa_output' && (
+          <Handle
+            type="source"
+            position={Position.Right}
+            style={{
+              width: 10,
+              height: 10,
+              background: '#555',
+              borderRadius: 2,
+              right: '-7px'
+            }}
+          />
+        )}
       </div>
 
       <Drawer width={600} title={data.title} closable={{ 'aria-label': 'Close Button' }} onClose={onClose} open={open}>
@@ -327,9 +342,6 @@ export default function BaseNode({ data }) {
                   <>
                     <Descriptions.Item key={key} label={key}>
                       {renderOptionValue(value)}
-                      <Button className="my-2" icon={<EditOutlined />} size="small" variant="outlined" color="primary" shape="round" onClick={() => {}}>
-                        Edit Field
-                      </Button>
                     </Descriptions.Item>
                   </>
                 ))}

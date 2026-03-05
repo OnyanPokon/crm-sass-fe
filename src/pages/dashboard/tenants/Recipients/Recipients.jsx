@@ -2,7 +2,7 @@ import { DataTable, DataTableHeader } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { CheckCircleFilled, DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { Button, Card, List, Space } from 'antd';
+import { Button, Card, List, Skeleton, Space } from 'antd';
 import React from 'react';
 import { toSlug } from '@/utils/toSlug';
 import { RecipientsService, RecipientTypesService } from '@/services';
@@ -58,6 +58,7 @@ const Recipients = () => {
         <Space size="small">
           <Button
             icon={<EditOutlined />}
+            shape="circle"
             variant="outlined"
             color="primary"
             onClick={() => {
@@ -80,6 +81,7 @@ const Recipients = () => {
           />
           <Button
             icon={<DeleteOutlined />}
+            shape="circle"
             variant="outlined"
             color="danger"
             onClick={() => {
@@ -121,28 +123,29 @@ const Recipients = () => {
   };
   return (
     <div className="grid w-full grid-cols-12 gap-4">
-      <Card className="col-span-8 w-full">
-        <DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTS} />
-        <div className="w-full max-w-full overflow-x-auto">
-          <DataTable data={recipient} columns={column} loading={getAllRecipients.isLoading} pagination={pagination} />
-        </div>
+      <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTS} />} className="col-span-8 w-full">
+        <Skeleton loading={getAllRecipients.isLoading}>
+          <div className="w-full max-w-full overflow-x-auto">
+            <DataTable data={recipient} columns={column} loading={getAllRecipients.isLoading} pagination={pagination} />
+          </div>
+        </Skeleton>
       </Card>
-      <Card className="col-span-4 h-fit w-full">
-        <DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTTYPES} />
-        <div className="w-full max-w-full overflow-x-auto">
-          <List
-            size="small"
-            bordered
-            dataSource={recipientTypes}
-            renderItem={(item) => (
-              <List.Item>
-                <CheckCircleFilled className="me-2 text-green-500" />
-                {item.nama}
-              </List.Item>
-            )}
-            loading={getAllRecipientTypes.isLoading}
-          />
-        </div>
+      <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTTYPES} />} className="col-span-4 h-fit w-full">
+        <Skeleton loading={getAllRecipientTypes.isLoading}>
+          <div className="w-full max-w-full overflow-x-auto">
+            <List
+              size="small"
+              bordered
+              dataSource={recipientTypes}
+              renderItem={(item) => (
+                <List.Item>
+                  <CheckCircleFilled className="me-2 text-green-500" />
+                  {item.nama}
+                </List.Item>
+              )}
+            />
+          </div>
+        </Skeleton>
       </Card>
     </div>
   );
