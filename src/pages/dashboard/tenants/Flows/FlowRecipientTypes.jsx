@@ -31,7 +31,7 @@ const FlowRecipientTypes = () => {
 
   React.useEffect(() => {
     fetchFlowRecipientTypes();
-    fetchFlows({});
+    fetchFlows({ page: 10, perPage: 99999 });
   }, [fetchFlowRecipientTypes, fetchFlows]);
 
   const flowRecipientTypes = getAllFlowRecipientTypes.data ?? [];

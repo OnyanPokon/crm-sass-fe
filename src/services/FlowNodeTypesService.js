@@ -56,7 +56,7 @@ export default class FlowNodeTypesService {
    * }>}
    */
   static async delete(id, token) {
-    return await api.delete(`/flow-node-type/delete/${id}`, { token });
+    return await api.delete(`/flow-node-type/${id}`, { token });
   }
 
   /**

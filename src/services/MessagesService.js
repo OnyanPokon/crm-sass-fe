@@ -141,7 +141,7 @@ export default class MessagesService {
    * }>}
    */
   static async delete(id, token) {
-    return await api.delete(`/message/delete/${id}`, { token });
+    return await api.delete(`/message/${id}`, { token });
   }
 
   /**
