@@ -8,8 +8,8 @@ import { RouterProvider } from 'react-router';
 import './index.css';
 import { flattenLandingLinks } from './utils/landingLink';
 import { Notfound } from './pages/result';
-import { CreateCampaign, FlowRecipients, Inbox, ManageBroadcast, SubTemplates, TemplateMessages } from './pages/dashboard';
-import FlowCanvas from './pages/dashboard/tenants/Flows/FlowCanvas';
+import { FlowRecipients, Inbox, ManageBroadcast, RecipientMessages, SubTemplates, TemplateMessages } from './pages/dashboard';
+import FlowCanvas from './pages/dashboard/Flows/FlowCanvas';
 
 function App() {
   // const { isLoading, user } = useAuth();
@@ -61,11 +61,11 @@ function App() {
               })
             ),
             { path: '/dashboard/broadcast/:id', element: <ManageBroadcast /> },
-            { path: '/dashboard/campaigns/create', element: <CreateCampaign /> },
             { path: '/dashboard/inbox/:phoneId', element: <Inbox /> },
             { path: '/dashboard/template_messages/:templateMessageId', element: <SubTemplates /> },
             { path: '/dashboard/flows/:flowId', element: <FlowCanvas /> },
-            { path: '/dashboard/flows/:flowId/recipients', element: <FlowRecipients /> }
+            { path: '/dashboard/flows/:flowId/recipients', element: <FlowRecipients /> },
+            { path: '/dashboard/broadcast/:messageId/recipients', element: <RecipientMessages /> }
           ]
         },
         {

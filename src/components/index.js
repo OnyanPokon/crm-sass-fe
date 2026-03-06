@@ -9,6 +9,7 @@ export { default as ConversationList } from './dashboard/ConversationList';
 export { default as ChatRoom } from './dashboard/ChatRoom';
 export { default as ChatForm } from './dashboard/ChatForm/ChatForm';
 export { default as StatusBadge } from './dashboard/StatusBadge';
+export { default as PageExplanation } from './dashboard/PageExplanation';
 
 export { default as BaseNode } from './dashboard/Flow/BaseNode';
 export { default as DeleteAbleEdge } from './dashboard/Flow/DeleteAbleEdge';

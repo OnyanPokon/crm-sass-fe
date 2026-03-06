@@ -1,4 +1,4 @@
-import { DataTableHeader, StatusBadge } from '@/components';
+import { DataTableHeader, StatusBadge, PageExplanation } from '@/components';
 import { InputType } from '@/constants';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, useService } from '@/hooks';
@@ -42,12 +42,13 @@ const Phones = () => {
   const storeDisplayName = useService(PhonesService.storeDisplayName);
   const storeDisplayStatus = useService(PhonesService.storeDisplayStatus);
   const storeDisplayPicture = useService(PhonesService.storeDisplayPicture);
+  const [filterValues, setFilterValues] = React.useState({ search: '' });
   const [modal, setModal] = React.useState({ isOpen: false, phoneData: null, profileData: null });
   const [qrCode, setQrCode] = React.useState();
 
   const fetchAllPhones = React.useCallback(() => {
-    execute();
-  }, [execute]);
+    execute({ search: filterValues.search });
+  }, [execute, filterValues.search]);
 
   React.useEffect(() => {
     fetchAllPhones();
@@ -146,9 +147,12 @@ const Phones = () => {
     STOPPED: <PauseCircleFilled className="text-gray-500" />
   };
 
+  const onImport = () => {};
+
   return (
     <>
-      <Card title={<DataTableHeader modul={Modul.PHONE} onStore={onCreate} />}>
+      <PageExplanation title={Modul.PHONE} subTitle="Kelola nomor WhatsApp yang terhubung ke sistem untuk komunikasi dan mengirim broadcast." />
+      <Card title={<DataTableHeader modul={Modul.PHONE} onStore={onCreate} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={onImport} />}>
         <div className="grid grid-cols-12 gap-4">
           {phones.map((item) => (
             <Card

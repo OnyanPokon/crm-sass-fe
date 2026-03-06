@@ -24,11 +24,11 @@ const VariablePicker = ({ onSelect }) => {
     return (getAllFlowNodeTypes.data ?? []).filter((item) => usedTypes.has(item.tipe));
   }, [nodes, getAllFlowNodeTypes.data]);
 
-  const handleMouseDown = (e, variable) => {
+  const handleMouseDown = (e, variableId, variableName) => {
     e.preventDefault();
     e.stopPropagation();
 
-    onSelect(variable);
+    onSelect({ id: variableId, name: variableName });
   };
 
   return (
@@ -43,7 +43,7 @@ const VariablePicker = ({ onSelect }) => {
               {fields.length > 0 ? (
                 <div className="flex w-full flex-wrap gap-2">
                   {fields.map((field, index) => (
-                    <Button key={index} onMouseDown={(e) => handleMouseDown(e, `{${item.id}.${field}}`)}>
+                    <Button key={index} onMouseDown={(e) => handleMouseDown(e, `{${item.id}.${field}}`, `{${item.nama}.${field}}`)}>
                       {item.nama}.{field}
                     </Button>
                   ))}

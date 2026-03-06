@@ -1,4 +1,4 @@
-import { DataTable, DataTableHeader } from '@/components';
+import { DataTable, DataTableHeader, PageExplanation } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { DatabaseOutlined, DeleteOutlined, EditOutlined, ExclamationOutlined, UserOutlined } from '@ant-design/icons';
@@ -24,15 +24,17 @@ const Flows = () => {
   const { execute: fetchPhones, ...getAllPhones } = useService(PhonesService.getAll);
 
   const navigate = useNavigate();
+  const [filterValues, setFilterValues] = React.useState({ search: '' });
 
   const pagination = usePagination({ totalData: getAllFlows.totalData });
 
   const fetchFlows = React.useCallback(() => {
     execute({
       page: pagination.page,
-      perPage: pagination.perPage
+      perPage: pagination.perPage,
+      search: filterValues.search
     });
-  }, [execute, pagination.page, pagination.perPage]);
+  }, [execute, filterValues.search, pagination.page, pagination.perPage]);
 
   React.useEffect(() => {
     fetchFlows();
@@ -229,19 +231,25 @@ const Flows = () => {
       }
     });
   };
+
+  const onImport = () => {};
+
   return (
-    <Tabs>
-      <Tabs.TabPane tab="Flow" key="flow">
-        <Card title={<DataTableHeader onStore={onCreate} modul={modulName} />}>
-          <div className="w-full max-w-full overflow-x-auto">
-            <DataTable data={flows} columns={column} loading={getAllFlows.isLoading} pagination={pagination} />
-          </div>
-        </Card>
-      </Tabs.TabPane>
-      <Tabs.TabPane tab="Tipe Recipient" key="tipe">
-        <FlowRecipientTypes />
-      </Tabs.TabPane>
-    </Tabs>
+    <>
+      <PageExplanation title={modulName} subTitle="Rancang dan atur alur interaksi pesan otomatis dengan pelanggan Anda." />
+      <Tabs>
+        <Tabs.TabPane tab="Flow" key="flow">
+          <Card title={<DataTableHeader onStore={onCreate} modul={modulName} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={onImport} />}>
+            <div className="w-full max-w-full overflow-x-auto">
+              <DataTable data={flows} columns={column} loading={getAllFlows.isLoading} pagination={pagination} />
+            </div>
+          </Card>
+        </Tabs.TabPane>
+        <Tabs.TabPane tab="Tipe Recipient" key="tipe">
+          <FlowRecipientTypes />
+        </Tabs.TabPane>
+      </Tabs>
+    </>
   );
 };
 

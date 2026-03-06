@@ -1,4 +1,4 @@
-import { DataTable } from '@/components';
+import { DataTable, PageExplanation } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { AudioOutlined, ClockCircleOutlined, DeleteOutlined, DownOutlined, ExclamationOutlined, FileImageOutlined, FontSizeOutlined, PlusOutlined, ScheduleOutlined, ThunderboltOutlined, VideoCameraOutlined } from '@ant-design/icons';
@@ -365,28 +365,31 @@ const Statuses = () => {
   ];
 
   return (
-    <div className="grid w-full grid-cols-12 gap-4">
-      <Card className="col-span-12 w-full">
-        <div className="mb-6">
-          <Typography.Title level={5}>Data {Modul.STATUS}</Typography.Title>
-        </div>
-        <div className="mb-6 flex flex-col-reverse justify-end gap-2 empty:hidden md:flex-row">
-          <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }} trigger={['click']}>
-            <Button icon={<PlusOutlined />} color="primary" variant="solid">
-              <Space>
-                Tambah
-                <DownOutlined />
-              </Space>
-            </Button>
-          </Dropdown>
-        </div>
-        <Skeleton loading={getAllStatuses.isLoading}>
-          <div className="w-full max-w-full overflow-x-auto">
-            <DataTable data={statuses} columns={column} loading={getAllStatuses.isLoading} pagination={pagination} />
+    <>
+      <PageExplanation title={Modul.STATUS} subTitle="Kelola berbagai jenis status seperti teks, gambar, suara, dan video untuk update harian." />
+      <div className="grid w-full grid-cols-12 gap-4">
+        <Card className="col-span-12 w-full">
+          <div className="mb-6">
+            <Typography.Title level={5}>Data {Modul.STATUS}</Typography.Title>
           </div>
-        </Skeleton>
-      </Card>
-    </div>
+          <div className="mb-6 flex flex-col-reverse justify-end gap-2 empty:hidden md:flex-row">
+            <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }} trigger={['click']}>
+              <Button icon={<PlusOutlined />} color="primary" variant="solid">
+                <Space>
+                  Tambah
+                  <DownOutlined />
+                </Space>
+              </Button>
+            </Dropdown>
+          </div>
+          <Skeleton loading={getAllStatuses.isLoading}>
+            <div className="w-full max-w-full overflow-x-auto">
+              <DataTable data={statuses} columns={column} loading={getAllStatuses.isLoading} pagination={pagination} />
+            </div>
+          </Skeleton>
+        </Card>
+      </div>
+    </>
   );
 };
 

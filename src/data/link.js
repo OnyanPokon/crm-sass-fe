@@ -36,6 +36,7 @@ export const dashboardLink = [
     label: 'Campaign',
     icon: UserOutlined,
     children: [
+      { path: '/dashboard/knowledges', label: 'Knowledges', element: Dashboard.Knowledges },
       { path: '/dashboard/recipient_types', label: 'Recipient Types', element: Dashboard.RecipientTypes },
       { path: '/dashboard/recipients', label: 'Recipient', element: Dashboard.Recipients },
       { path: '/dashboard/statuses', label: 'Status', element: Dashboard.Statuses },
@@ -46,7 +47,7 @@ export const dashboardLink = [
     label: 'Phones',
     icon: PhoneOutlined,
     children: [
-      { path: '/dashboard/messages', label: 'Messages', element: Dashboard.Messages },
+      { path: '/dashboard/broadcast', label: 'BroadCast', element: Dashboard.Messages },
       { path: '/dashboard/phones', label: 'Phones', element: Dashboard.Phones },
       { path: '/dashboard/flows', label: 'Flow', element: Dashboard.Flows }
     ]

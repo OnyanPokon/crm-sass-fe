@@ -7,14 +7,15 @@ import { useCrudModal, useNotification, useService } from '@/hooks';
 import { FlowNodesService, FlowNodeTypesService } from '@/services';
 import { useFlowStore } from '@/store/flow.store';
 import React from 'react';
-import PhoneNodeFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/PhoneNodeFormFields';
-import FilterNodeFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/FilterNodeFormFields';
-import RecipientTypeNodeFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/RecipientTypeNodeFormFields';
-import ConditionsFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/ConditionsFormFields';
-import PromptFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/PromtFormFields';
+
 import { useForm } from 'antd/es/form/Form';
 import { mapFlowNodesToReactFlowNodes } from '@/utils/mapFlowNodesToReactFlowNodes';
 import { FlowNodes as FlowNodeModel } from '@/models';
+import PhoneNodeFormFields from '@/pages/dashboard/Flows/NodeFormFields/PhoneNodeFormFields';
+import FilterNodeFormFields from '@/pages/dashboard/Flows/NodeFormFields/FilterNodeFormFields';
+import ConditionsFormFields from '@/pages/dashboard/Flows/NodeFormFields/ConditionsFormFields';
+import PromptFormFields from '@/pages/dashboard/Flows/NodeFormFields/PromtFormFields';
+import RecipientTypeNodeFormFields from '@/pages/dashboard/Flows/NodeFormFields/RecipientTypeNodeFormFields';
 
 const NODE_META = {
   ai: {
@@ -98,43 +99,43 @@ export default function BaseNode({ data }) {
     });
   };
 
-  const renderOptionValue = (value) => {
-    if (typeof value === 'string') {
-      return value;
-    }
+  // const renderOptionValue = (value) => {
+  //   if (typeof value === 'string') {
+  //     return value;
+  //   }
 
-    if (Array.isArray(value)) {
-      return (
-        <ul className="flex flex-col gap-y-2">
-          {value.map((item, idx) => (
-            <li key={idx} className="inline-flex items-start gap-x-2">
-              <CheckCircleOutlined className="mt-1.5 text-green-500" />
-              {item}
-            </li>
-          ))}
-        </ul>
-      );
-    }
+  //   if (Array.isArray(value)) {
+  //     return (
+  //       <ul className="flex flex-col gap-y-2">
+  //         {value.map((item, idx) => (
+  //           <li key={idx} className="inline-flex items-start gap-x-2">
+  //             <CheckCircleOutlined className="mt-1.5 text-green-500" />
+  //             {item}
+  //           </li>
+  //         ))}
+  //       </ul>
+  //     );
+  //   }
 
-    if (typeof value === 'object' && value !== null) {
-      return Object.entries(value).map(([key, arr]) => (
-        <div key={key} className="mb-3">
-          <div className="mb-1 font-medium">{key}</div>
-          <ul className="flex flex-col gap-y-2">
-            {arr.map((item, idx) => (
-              <li key={idx} className="inline-flex items-center gap-x-2">
-                <CheckCircleOutlined className="text-green-500" />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <hr className="my-2" />
-        </div>
-      ));
-    }
+  //   if (typeof value === 'object' && value !== null) {
+  //     return Object.entries(value).map(([key, arr]) => (
+  //       <div key={key} className="mb-3">
+  //         <div className="mb-1 font-medium">{key}</div>
+  //         <ul className="flex flex-col gap-y-2">
+  //           {arr.map((item, idx) => (
+  //             <li key={idx} className="inline-flex items-center gap-x-2">
+  //               <CheckCircleOutlined className="text-green-500" />
+  //               {item}
+  //             </li>
+  //           ))}
+  //         </ul>
+  //         <hr className="my-2" />
+  //       </div>
+  //     ));
+  //   }
 
-    return null;
-  };
+  //   return null;
+  // };
 
   const handleUpdateNode = async (nodeId, values) => {
     const deepCleanObject = (obj) => {
@@ -180,6 +181,8 @@ export default function BaseNode({ data }) {
     }
     return isSuccess;
   };
+
+  console.log(data);
 
   return (
     <Popover
@@ -288,10 +291,14 @@ export default function BaseNode({ data }) {
       }
     >
       <div className={`w-fit rounded-xl border-2 bg-white p-4 shadow-md ${meta.color} relative`}>
-        <div className="flex items-center gap-2 font-semibold">
-          {meta.icon}
-          {data.title}
+        <div className="flex flex-col gap-y-2">
+          <div className="flex items-center gap-2 font-semibold">
+            {meta.icon}
+            {data.title}
+          </div>
+          <small>Tipe node : {data.nodeType}</small>
         </div>
+
         {data.nodeType !== 'wa_input' && (
           <Handle
             type="target"
@@ -328,7 +335,6 @@ export default function BaseNode({ data }) {
                 {meta.icon}
                 {data.title}
               </div>
-
               <p className="text-sm text-gray-500">{data.description}</p>
             </div>
           </Card>
@@ -337,14 +343,14 @@ export default function BaseNode({ data }) {
               <Descriptions.Item label="Nama">{data.title}</Descriptions.Item>
               <Descriptions.Item label="Deskripsi">{data.description}</Descriptions.Item>
               <Descriptions.Item label="Tipe">{data.nodeType}</Descriptions.Item>
-              {data.options &&
+              {/* {data.options &&
                 Object.entries(data.options).map(([key, value]) => (
                   <>
                     <Descriptions.Item key={key} label={key}>
                       {renderOptionValue(value)}
                     </Descriptions.Item>
                   </>
-                ))}
+                ))} */}
             </Descriptions>
           </Card>
         </div>

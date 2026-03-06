@@ -10,6 +10,7 @@ import EditSubTemplateForm from './EditSubTemplateForm';
 import Modul from '@/constants/Modul';
 import { FileImageOutlined, FileOutlined, FontSizeOutlined, PlusOutlined, SaveOutlined, VideoCameraOutlined } from '@ant-design/icons';
 import useCreateModal from './Modals/UseCreateModal';
+import { PageExplanation } from '@/components';
 
 const DraggableTabNode = ({ children, ...props }) => {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
@@ -202,56 +203,59 @@ const SubTemplates = () => {
 
   return (
     <div className="grid w-full grid-cols-12 gap-4">
-      <Card className="col-span-12 w-full">
-        <div className="col-span-12 inline-flex w-full items-center justify-between px-2">
-          <div>
-            <Typography.Title style={{ margin: 0 }} level={4}>
-              Sub Template Message
-            </Typography.Title>
-            <span>Kelola Sub Template Message</span>
+      <div className="col-span-12">
+        <PageExplanation title={Modul.SUB_TEMPLATE} subTitle="Kelola tipe penerima pesan untuk mengelompokkan recipient seperti customer, lead, reseller, atau partner." />
+      </div>
+      <Card
+        title={
+          <div className="col-span-12 inline-flex w-full items-center justify-between">
+            <div>
+              <Typography.Title level={5} style={{ margin: 0 }}>
+                Sub Template Message
+              </Typography.Title>
+            </div>
+            <div className="inline-flex items-center gap-x-2">
+              <Button
+                icon={<PlusOutlined />}
+                shape="round"
+                color="primary"
+                variant="outlined"
+                onClick={() => {
+                  addModal();
+                }}
+              >
+                Tambah
+              </Button>
+              <Button
+                icon={<SaveOutlined />}
+                shape="round"
+                color="primary"
+                variant="solid"
+                onClick={async () => {
+                  const ids = items.map((item) => item.key);
+                  const { message, isSuccess } = await updateTemplateMessage.execute(detailTemplateMessage.id, {
+                    ...detailTemplateMessage,
+                    konten: ids
+                  });
+
+                  if (isSuccess) {
+                    success('Berhasil', message);
+                    fetchAllSubTemplate({ templateMessageId: templateMessageId });
+                    navigate(-1);
+                  } else {
+                    error('Gagal', message);
+                  }
+
+                  return isSuccess;
+                }}
+              >
+                Simpan
+              </Button>
+            </div>
           </div>
-          <div className="inline-flex items-center gap-x-2">
-            <Button
-              icon={<PlusOutlined />}
-              shape="round"
-              color="primary"
-              variant="outlined"
-              onClick={() => {
-                addModal();
-              }}
-            >
-              Tambah
-            </Button>
-            <Button
-              icon={<SaveOutlined />}
-              shape="round"
-              color="primary"
-              variant="solid"
-              onClick={async () => {
-                const ids = items.map((item) => item.key);
-                const { message, isSuccess } = await updateTemplateMessage.execute(detailTemplateMessage.id, {
-                  ...detailTemplateMessage,
-                  konten: ids
-                });
-
-                if (isSuccess) {
-                  success('Berhasil', message);
-                  fetchAllSubTemplate({ templateMessageId: templateMessageId });
-                  navigate(-1);
-                } else {
-                  error('Gagal', message);
-                }
-
-                return isSuccess;
-              }}
-            >
-              Simpan
-            </Button>
-          </div>
-        </div>
-      </Card>
-
-      <Card className="col-span-12 w-full">
+        }
+        className="col-span-12 w-full"
+      >
         <Tabs
           type="editable-card"
           items={items}

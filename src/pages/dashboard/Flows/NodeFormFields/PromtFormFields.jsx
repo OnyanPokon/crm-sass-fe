@@ -2,6 +2,7 @@ import React from 'react';
 import { Dropdown, Form } from 'antd';
 import VariablePicker from './VariabelPicker';
 import TextArea from 'antd/es/input/TextArea';
+import { useVariableMapper } from '@/hooks';
 
 const PromptFormFields = () => {
   const textareaRef = React.useRef(null);
@@ -10,21 +11,41 @@ const PromptFormFields = () => {
   const [cursor, setCursor] = React.useState(0);
   const [open, setOpen] = React.useState(false);
 
+  // We read the actual form value which uses IDs
   const value = Form.useWatch('prompt', form) ?? '';
+  const { translateToName, translateToId } = useVariableMapper();
+
+  // The text area should display the translated names
+  const [displayValue, setDisplayValue] = React.useState('');
+
+  React.useEffect(() => {
+    setDisplayValue(translateToName(value));
+  }, [value, translateToName]);
 
   const insertVariable = (variable) => {
-    const before = value.slice(0, cursor);
-    const after = value.slice(cursor);
-    const next = `${before}${variable}${after}`;
+    // We insert the variable NAME into the display value
+    const before = displayValue.slice(0, cursor);
+    const after = displayValue.slice(cursor);
+    const nextDisplay = `${before}${variable.name}${after}`;
 
-    form.setFieldValue('prompt', next);
+    // Convert back to ID to save in form
+    const nextFormValue = translateToId(nextDisplay);
+
+    form.setFieldValue('prompt', nextFormValue);
+    setDisplayValue(nextDisplay);
 
     requestAnimationFrame(() => {
       textareaRef.current?.focus();
-      const nextPos = cursor + variable.length;
+      const nextPos = cursor + variable.name.length;
       textareaRef.current?.setSelectionRange(nextPos, nextPos);
       setCursor(nextPos);
     });
+  };
+
+  const handleTextAreaChange = (e) => {
+    const newDisplayValue = e.target.value;
+    setDisplayValue(newDisplayValue);
+    form.setFieldValue('prompt', translateToId(newDisplayValue));
   };
 
   return (
@@ -44,10 +65,13 @@ const PromptFormFields = () => {
         {/* ⬇️ WRAPPER DIV, BUKAN Form.Item */}
         <div>
           <Form.Item name="prompt" rules={[{ required: true, message: 'Prompt wajib diisi' }]} style={{ marginBottom: 0 }}>
+            {/* We override the value and onChange provided by Form.Item to handle our displayValue translation */}
             <TextArea
               ref={textareaRef}
               rows={6}
               placeholder="Masukan text prompt"
+              value={displayValue}
+              onChange={handleTextAreaChange}
               onClick={(e) => {
                 setCursor(e.target.selectionStart);
                 setOpen(true);
