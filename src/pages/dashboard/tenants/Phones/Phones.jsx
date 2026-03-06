@@ -443,7 +443,7 @@ const Phones = () => {
                         />
                       </div>
                       <hr className="my-2 w-full" />
-                      <Button icon={<InboxOutlined />} shape="round" color="primary" size="large" variant="filled" onClick={() => navigate('/tenant/dashboard/inbox/' + modal.phoneData.id)}>
+                      <Button icon={<InboxOutlined />} shape="round" color="primary" size="large" variant="filled" onClick={() => navigate('/dashboard/inbox/' + modal.phoneData.id)}>
                         To Inbox
                       </Button>
                     </>
