@@ -14,6 +14,7 @@ export function mapFlowNodesToReactFlowNodes(flowNodes, typeMap) {
       data: {
         id: node.id,
         nodeType: typeMeta?.tipe,
+        nodeTypeId: node.id_flow_node_type,
         title: node.nama,
         description: typeMeta?.deskripsi,
         options: node.opsi

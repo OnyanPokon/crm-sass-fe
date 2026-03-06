@@ -30,25 +30,25 @@ export const dashboardLink = [
   {
     label: 'Overview',
     icon: DashboardOutlined,
-    children: [{ path: '/tenant/dashboard', label: 'Dashboard', element: Dashboard.TenantDashboard }]
+    children: [{ path: '/dashboard', label: 'Dashboard', element: Dashboard.TenantDashboard }]
   },
   {
     label: 'Campaign',
     icon: UserOutlined,
     children: [
-      { path: '/tenant/dashboard/recipient_types', label: 'Recipient Types', element: Dashboard.RecipientTypes },
-      { path: '/tenant/dashboard/recipients', label: 'Recipient', element: Dashboard.Recipients },
-      { path: '/tenant/dashboard/statuses', label: 'Status', element: Dashboard.Statuses },
-      { path: '/tenant/dashboard/template_messages', label: 'Template', element: Dashboard.TemplateMessages }
+      { path: '/dashboard/recipient_types', label: 'Recipient Types', element: Dashboard.RecipientTypes },
+      { path: '/dashboard/recipients', label: 'Recipient', element: Dashboard.Recipients },
+      { path: '/dashboard/statuses', label: 'Status', element: Dashboard.Statuses },
+      { path: '/dashboard/template_messages', label: 'Template', element: Dashboard.TemplateMessages }
     ]
   },
   {
     label: 'Phones',
     icon: PhoneOutlined,
     children: [
-      { path: '/tenant/dashboard/messages', label: 'Messages', element: Dashboard.Messages },
-      { path: '/tenant/dashboard/phones', label: 'Phones', element: Dashboard.Phones },
-      { path: '/tenant/dashboard/flows', label: 'Flow', element: Dashboard.Flows }
+      { path: '/dashboard/messages', label: 'Messages', element: Dashboard.Messages },
+      { path: '/dashboard/phones', label: 'Phones', element: Dashboard.Phones },
+      { path: '/dashboard/flows', label: 'Flow', element: Dashboard.Flows }
     ]
   }
 ].map((item) => ({

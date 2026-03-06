@@ -1,11 +1,20 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
 import { Handle, Position } from 'reactflow';
-import { RobotOutlined, LoginOutlined, ExportOutlined, DeleteOutlined, InfoOutlined, CheckCircleOutlined, FlagOutlined } from '@ant-design/icons';
-import { Button, Card, Descriptions, Drawer, Popover, Tooltip } from 'antd';
+import { RobotOutlined, LoginOutlined, ExportOutlined, DeleteOutlined, InfoOutlined, CheckCircleOutlined, FlagOutlined, EditOutlined, NodeExpandOutlined } from '@ant-design/icons';
+import { Button, Card, Descriptions, Drawer, Form, Input, Popover, Tabs, Tooltip } from 'antd';
 import { useCrudModal, useNotification, useService } from '@/hooks';
-import { FlowNodesService } from '@/services';
+import { FlowNodesService, FlowNodeTypesService } from '@/services';
 import { useFlowStore } from '@/store/flow.store';
 import React from 'react';
+import PhoneNodeFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/PhoneNodeFormFields';
+import FilterNodeFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/FilterNodeFormFields';
+import RecipientTypeNodeFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/RecipientTypeNodeFormFields';
+import ConditionsFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/ConditionsFormFields';
+import PromptFormFields from '@/pages/dashboard/tenants/Flows/NodeFormFields/PromtFormFields';
+import { useForm } from 'antd/es/form/Form';
+import { mapFlowNodesToReactFlowNodes } from '@/utils/mapFlowNodesToReactFlowNodes';
+import { FlowNodes as FlowNodeModel } from '@/models';
 
 const NODE_META = {
   ai: {
@@ -23,15 +32,45 @@ const NODE_META = {
   if: {
     color: 'border-yellow-500',
     icon: <FlagOutlined />
+  },
+  classification: {
+    color: 'border-red-500',
+    icon: <NodeExpandOutlined />
   }
 };
 
 export default function BaseNode({ data }) {
-  const deleteNode = useService(FlowNodesService.delete);
-  const { removeNode } = useFlowStore();
+  const { updateNodeData } = useFlowStore();
+  const deleteFlowNode = useService(FlowNodesService.delete);
+  const updateFlowNode = useService(FlowNodesService.update);
+  const { execute: fetchFlowNodeTypes, ...getAllFlowNodeTypes } = useService(FlowNodeTypesService.getAll);
+
+  React.useEffect(() => {
+    fetchFlowNodeTypes();
+  }, [fetchFlowNodeTypes]);
+
+  const { removeNode, nodes } = useFlowStore();
   const modal = useCrudModal();
   const { success, error } = useNotification();
   const meta = NODE_META[data.nodeType] || {};
+
+  const FlowNodeTypes = React.useMemo(() => {
+    return getAllFlowNodeTypes.data ?? [];
+  }, [getAllFlowNodeTypes.data]);
+
+  const flowNodeTypeMap = React.useMemo(() => {
+    return Object.fromEntries(FlowNodeTypes.map((type) => [type.id, type]));
+  }, [FlowNodeTypes]);
+
+  // Use nodes from store directly instead of fetching from API inside each node
+  const flowNodes = React.useMemo(() => {
+    return nodes.map((n) => ({
+      id: n.id,
+      nama: n.data.title,
+      id_flow_node_type: n.data.nodeTypeId,
+      opsi: n.data.options
+    }));
+  }, [nodes]);
 
   const [open, setOpen] = React.useState(false);
 
@@ -47,7 +86,7 @@ export default function BaseNode({ data }) {
     modal.delete.default({
       title: `Delete Flow Node`,
       onSubmit: async () => {
-        const { message, isSuccess } = await deleteNode.execute(data.id);
+        const { message, isSuccess } = await deleteFlowNode.execute(data.id);
         if (isSuccess) {
           removeNode(data.id);
           success('Berhasil', message);
@@ -97,6 +136,51 @@ export default function BaseNode({ data }) {
     return null;
   };
 
+  const handleUpdateNode = async (nodeId, values) => {
+    const deepCleanObject = (obj) => {
+      if (Array.isArray(obj)) {
+        return obj.filter((v) => v !== undefined && v !== null);
+      }
+
+      if (obj && typeof obj === 'object') {
+        return Object.fromEntries(
+          Object.entries(obj)
+            .map(([key, value]) => [key, deepCleanObject(value)])
+            .filter(([_, value]) => {
+              if (value === undefined || value === null) return false;
+              if (Array.isArray(value) && value.length === 0) return false;
+              if (typeof value === 'object' && Object.keys(value).length === 0) return false;
+              return true;
+            })
+        );
+      }
+
+      return obj;
+    };
+
+    const {
+      isSuccess,
+      message,
+      data: updateData
+    } = await updateFlowNode.execute(nodeId, {
+      nama: values.nama,
+      id_flow_node_type: data.nodeTypeId,
+      opsi: deepCleanObject(values)
+    });
+
+    if (isSuccess) {
+      success('Berhasil', message);
+      updateNodeData(data.id, {
+        title: values.nama,
+        options: deepCleanObject(values)
+      });
+      modal.close();
+    } else {
+      error('Gagal', message);
+    }
+    return isSuccess;
+  };
+
   return (
     <Popover
       trigger={'click'}
@@ -106,8 +190,99 @@ export default function BaseNode({ data }) {
           <Tooltip title="Hapus">
             <Button icon={<DeleteOutlined />} size="small" variant="outlined" color="danger" shape="round" onClick={handleDeleteFlow} />
           </Tooltip>
-          <Tooltip title="Edit">
+          <Tooltip title="Info">
             <Button icon={<InfoOutlined />} size="small" variant="outlined" color="primary" shape="round" onClick={showDrawer} />
+          </Tooltip>
+          <Tooltip title="Edit">
+            <Button
+              icon={<EditOutlined />}
+              size="small"
+              variant="outlined"
+              color="primary"
+              shape="round"
+              onClick={() => {
+                modal.show.paragraph({
+                  data: {
+                    title: {
+                      text: data.title,
+                      level: 5
+                    },
+                    content: (
+                      <Form
+                        key={data.id}
+                        layout="vertical"
+                        initialValues={{
+                          nama: data.title,
+                          ...(data.options ?? {})
+                        }}
+                        onFinish={(values) => handleUpdateNode(data.id, values)}
+                      >
+                        <Form.Item
+                          label="Nama node"
+                          name={'nama'}
+                          className="m-0"
+                          rules={[
+                            {
+                              required: true,
+                              message: `Nama node harus diisi`
+                            }
+                          ]}
+                        >
+                          <Input placeholder="Masukan Nama Node" size="large" />
+                        </Form.Item>
+                        <Tabs>
+                          {(data.nodeType === 'wa_input' || data.nodeType === 'wa_output') && (
+                            <>
+                              <Tabs.TabPane tab="Phone" key="phone">
+                                <PhoneNodeFormFields />
+                              </Tabs.TabPane>
+                              <Tabs.TabPane tab="filter" key="filter">
+                                <FilterNodeFormFields />
+                              </Tabs.TabPane>
+                            </>
+                          )}
+                          {data.nodeType === 'if' && (
+                            <>
+                              <Tabs.TabPane tab="phone" key="phone">
+                                <PhoneNodeFormFields />
+                              </Tabs.TabPane>
+                              <Tabs.TabPane tab="Kondisi" key="kondisi">
+                                <ConditionsFormFields data={flowNodes} />
+                              </Tabs.TabPane>
+                            </>
+                          )}
+                          {data.nodeType === 'ai' && (
+                            <>
+                              <Tabs.TabPane tab="AI" key="ai">
+                                <PromptFormFields />
+                                <Form.Item name="phone_ids" hidden initialValue={['']}>
+                                  <Input type="hidden" />
+                                </Form.Item>
+                              </Tabs.TabPane>
+                            </>
+                          )}
+                          {data.nodeType === 'classification' && (
+                            <>
+                              <Tabs.TabPane tab="Tipe Recipan Flow" key="flow_recipient_type">
+                                <RecipientTypeNodeFormFields />
+                              </Tabs.TabPane>
+                              <Tabs.TabPane tab="Phone" key="phone">
+                                <PhoneNodeFormFields />
+                              </Tabs.TabPane>
+                            </>
+                          )}
+                        </Tabs>
+                        <Form.Item className="mt-8">
+                          <Button variant="outlined" color="primary" className="w-fit" htmlType="submit">
+                            Edit
+                          </Button>
+                        </Form.Item>
+                      </Form>
+                    )
+                  }
+                });
+              }}
+            />
           </Tooltip>
         </div>
       }
@@ -117,29 +292,32 @@ export default function BaseNode({ data }) {
           {meta.icon}
           {data.title}
         </div>
-        <Handle
-          type="target"
-          position={Position.Left}
-          style={{
-            width: 10,
-            height: 10,
-            background: '#555',
-            borderRadius: 2,
-            left: '-7px'
-          }}
-        />
-
-        <Handle
-          type="source"
-          position={Position.Right}
-          style={{
-            width: 10,
-            height: 10,
-            background: '#555',
-            borderRadius: 2,
-            right: '-7px'
-          }}
-        />
+        {data.nodeType !== 'wa_input' && (
+          <Handle
+            type="target"
+            position={Position.Left}
+            style={{
+              width: 10,
+              height: 10,
+              background: '#555',
+              borderRadius: 2,
+              left: '-7px'
+            }}
+          />
+        )}
+        {data.nodeType !== 'wa_output' && (
+          <Handle
+            type="source"
+            position={Position.Right}
+            style={{
+              width: 10,
+              height: 10,
+              background: '#555',
+              borderRadius: 2,
+              right: '-7px'
+            }}
+          />
+        )}
       </div>
 
       <Drawer width={600} title={data.title} closable={{ 'aria-label': 'Close Button' }} onClose={onClose} open={open}>
@@ -161,9 +339,11 @@ export default function BaseNode({ data }) {
               <Descriptions.Item label="Tipe">{data.nodeType}</Descriptions.Item>
               {data.options &&
                 Object.entries(data.options).map(([key, value]) => (
-                  <Descriptions.Item key={key} label={key}>
-                    {renderOptionValue(value)}
-                  </Descriptions.Item>
+                  <>
+                    <Descriptions.Item key={key} label={key}>
+                      {renderOptionValue(value)}
+                    </Descriptions.Item>
+                  </>
                 ))}
             </Descriptions>
           </Card>

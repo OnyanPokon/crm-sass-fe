@@ -10,6 +10,7 @@ import { flowFormFields } from './FormFields';
 import { useNavigate } from 'react-router-dom';
 import { formatDateTime } from '@/utils/dateFormatter';
 import FlowRecipientTypes from './FlowRecipientTypes';
+import dayjs from 'dayjs';
 
 const modulName = Modul.FLOWS;
 
@@ -83,18 +84,33 @@ const Flows = () => {
             variant="outlined"
             color="primary"
             onClick={() => {
+              const mappedRecord = {
+                ...record,
+                waktu_mulai: record.waktu_mulai ? dayjs(record.waktu_mulai) : null,
+                waktu_selesai: record.waktu_selesai ? dayjs(record.waktu_selesai) : null
+              };
+
               modal.edit({
                 title: `Edit ${modulName}`,
-                data: record,
+                data: mappedRecord,
                 formFields: flowFormFields({ options: { phones } }),
                 onSubmit: async (values) => {
-                  const { message, isSuccess } = await updateFlow.execute(record.id, { ...values, slug: toSlug(values.nama) });
+                  const payload = {
+                    ...values,
+                    slug: toSlug(values.nama),
+                    waktu_mulai: values.waktu_mulai?.toISOString(),
+                    waktu_selesai: values.waktu_selesai?.toISOString()
+                  };
+
+                  const { message, isSuccess } = await updateFlow.execute(record.id, payload);
+
                   if (isSuccess) {
                     success('Berhasil', message);
                     fetchFlows({ page: pagination.page, perPage: pagination.perPage });
                   } else {
                     error('Gagal', message);
                   }
+
                   return isSuccess;
                 }
               });
@@ -176,7 +192,7 @@ const Flows = () => {
             variant="outlined"
             color="primary"
             onClick={() => {
-              navigate(`/tenant/dashboard/flows/${record.id}`);
+              navigate(`/dashboard/flows/${record.id}`);
             }}
           />
           <Button
@@ -185,7 +201,7 @@ const Flows = () => {
             variant="outlined"
             color="primary"
             onClick={() => {
-              navigate(`/tenant/dashboard/flows/${record.id}/recipients`);
+              navigate(`/dashboard/flows/${record.id}/recipients`);
             }}
           />
         </Space>
@@ -198,7 +214,6 @@ const Flows = () => {
       title: `Tambah ${modulName}`,
       formFields: flowFormFields({ options: { phones } }),
       onSubmit: async (values) => {
-        console.log(values);
         const { message, isSuccess } = await storeFlow.execute({
           ...values,
           waktu_mulai: values.waktu_mulai.format('YYYY-MM-DD HH:mm:ss'),
@@ -215,19 +230,18 @@ const Flows = () => {
     });
   };
   return (
-    <Card>
-      <Tabs>
-        <Tabs.TabPane tab="Flow" key="flow">
-          <DataTableHeader onStore={onCreate} modul={modulName} />
+    <Tabs>
+      <Tabs.TabPane tab="Flow" key="flow">
+        <Card title={<DataTableHeader onStore={onCreate} modul={modulName} />}>
           <div className="w-full max-w-full overflow-x-auto">
             <DataTable data={flows} columns={column} loading={getAllFlows.isLoading} pagination={pagination} />
           </div>
-        </Tabs.TabPane>
-        <Tabs.TabPane tab="Tipe Recipient" key="tipe">
-          <FlowRecipientTypes />
-        </Tabs.TabPane>
-      </Tabs>
-    </Card>
+        </Card>
+      </Tabs.TabPane>
+      <Tabs.TabPane tab="Tipe Recipient" key="tipe">
+        <FlowRecipientTypes />
+      </Tabs.TabPane>
+    </Tabs>
   );
 };
 

@@ -1,5 +1,6 @@
-import { StatusBadge } from '@/components';
+import { DataTableHeader, StatusBadge } from '@/components';
 import { InputType } from '@/constants';
+import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, useService } from '@/hooks';
 import { PhonesService } from '@/services';
 import {
@@ -16,13 +17,12 @@ import {
   PauseOutlined,
   PhoneOutlined,
   PlayCircleOutlined,
-  PlusOutlined,
   QrcodeOutlined,
   ReloadOutlined,
   WarningFilled,
   WhatsAppOutlined
 } from '@ant-design/icons';
-import { Avatar, Badge, Button, Card, Modal, Spin, Typography } from 'antd';
+import { Avatar, Badge, Button, Card, Modal, Spin } from 'antd';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -91,6 +91,53 @@ const Phones = () => {
     return isSuccess;
   };
 
+  const onCreate = () => {
+    crudModal.create({
+      title: `Tambah Nomor`,
+      formFields: [
+        {
+          label: `Nama Akun`,
+          name: 'name',
+          type: InputType.TEXT,
+          rules: [
+            {
+              required: true,
+              message: `Nama Akun harus diisi`
+            }
+          ]
+        },
+        {
+          label: `Nomor telp`,
+          name: 'number',
+          type: InputType.TEXT,
+          rules: [
+            {
+              required: true,
+              message: `Nomor telp harus diisi`
+            },
+            {
+              pattern: /^62[0-9]{7,13}$/,
+              message: 'Nomor telepon harus diawali dengan 62 dan berisi 9–15 digit angka!'
+            }
+          ],
+          extra: {
+            prefix: <PhoneOutlined />
+          }
+        }
+      ],
+      onSubmit: async (values) => {
+        const { message, isSuccess } = await storePhone.execute(values);
+        if (isSuccess) {
+          success('Berhasil', message);
+          fetchAllPhones();
+        } else {
+          error('Gagal', message);
+        }
+        return isSuccess;
+      }
+    });
+  };
+
   const badgeIcon = {
     FAILED: <ExclamationCircleFilled className="text-red-500" />,
     SCAN_QR_CODE: <ClockCircleFilled className="text-yellow-500" />,
@@ -101,110 +148,50 @@ const Phones = () => {
 
   return (
     <>
-      <div className="grid w-full grid-cols-12 gap-4">
-        <div className="col-span-12 mb-4 inline-flex w-full items-end justify-between px-2">
-          <div>
-            <Typography.Title style={{ margin: 0 }} level={4}>
-              Phones
-            </Typography.Title>
-            <span>Daftar nomor telephone</span>
-          </div>
-          <Button
-            icon={<PlusOutlined />}
-            shape="round"
-            color="primary"
-            variant="solid"
-            onClick={() => {
-              crudModal.create({
-                title: `Tambah Nomor`,
-                formFields: [
-                  {
-                    label: `Nama Akun`,
-                    name: 'name',
-                    type: InputType.TEXT,
-                    rules: [
-                      {
-                        required: true,
-                        message: `Nama Akun harus diisi`
-                      }
-                    ]
-                  },
-                  {
-                    label: `Nomor telp`,
-                    name: 'number',
-                    type: InputType.TEXT,
-                    rules: [
-                      {
-                        required: true,
-                        message: `Nomor telp harus diisi`
-                      },
-                      {
-                        pattern: /^62[0-9]{7,13}$/,
-                        message: 'Nomor telepon harus diawali dengan 62 dan berisi 9–15 digit angka!'
-                      }
-                    ],
-                    extra: {
-                      prefix: <PhoneOutlined />
-                    }
-                  }
-                ],
-                onSubmit: async (values) => {
-                  const { message, isSuccess } = await storePhone.execute(values);
-                  if (isSuccess) {
-                    success('Berhasil', message);
-                    fetchAllPhones();
-                  } else {
-                    error('Gagal', message);
-                  }
-                  return isSuccess;
+      <Card title={<DataTableHeader modul={Modul.PHONE} onStore={onCreate} />}>
+        <div className="grid grid-cols-12 gap-4">
+          {phones.map((item) => (
+            <Card
+              key={item.id}
+              hoverable
+              className="col-span-3"
+              onClick={async () => {
+                const phoneRes = await fetchDetailPhone(item.id);
+                if (!phoneRes.isSuccess) return error('Gagal', phoneRes.message);
+
+                let profileRes = { isSuccess: true, data: null };
+
+                if (item.session.status === 'WORKING') {
+                  profileRes = await fetchDetailProfile(item.id);
+
+                  if (!profileRes.isSuccess) return error('Gagal', profileRes.message);
                 }
-              });
-            }}
-          >
-            Tambah
-          </Button>
-        </div>
-        {phones.map((item) => (
-          <Card
-            key={item.id}
-            hoverable
-            className="col-span-3"
-            onClick={async () => {
-              const phoneRes = await fetchDetailPhone(item.id);
-              if (!phoneRes.isSuccess) return error('Gagal', phoneRes.message);
 
-              let profileRes = { isSuccess: true, data: null };
+                setModal({
+                  isOpen: true,
+                  phoneData: phoneRes.data,
+                  profileData: profileRes.data
+                });
 
-              if (item.session.status === 'WORKING') {
-                profileRes = await fetchDetailProfile(item.id);
-
-                if (!profileRes.isSuccess) return error('Gagal', profileRes.message);
-              }
-
-              setModal({
-                isOpen: true,
-                phoneData: phoneRes.data,
-                profileData: profileRes.data
-              });
-
-              return true;
-            }}
-          >
-            <div className="inline-flex items-center gap-x-4">
-              <Badge count={badgeIcon[item?.session?.status] ?? null}>
-                <Avatar size={48} src={item.picture ? item.picture : 'https://zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png'} style={{ backgroundColor: '#fff' }} />
-              </Badge>
-              <div className="flex flex-col">
-                <b className="inline-flex items-center gap-x-2">
-                  {item.name}
-                  {getDetailPhone.isLoading || (getDetailProfile.isLoading && <Spin size="small" />)}
-                </b>
-                <span className="text-xs text-gray-500">{item.number}</span>
+                return true;
+              }}
+            >
+              <div className="inline-flex items-center gap-x-4">
+                <Badge count={badgeIcon[item?.session?.status] ?? null}>
+                  <Avatar size={48} src={item.picture ? item.picture : 'https://zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png'} style={{ backgroundColor: '#fff' }} />
+                </Badge>
+                <div className="flex flex-col">
+                  <b className="inline-flex items-center gap-x-2">
+                    {item.name}
+                    {getDetailPhone.isLoading || (getDetailProfile.isLoading && <Spin size="small" />)}
+                  </b>
+                  <span className="text-xs text-gray-500">{item.number}</span>
+                </div>
               </div>
-            </div>
-          </Card>
-        ))}
-      </div>
+            </Card>
+          ))}
+        </div>
+      </Card>
       <Modal
         open={modal.isOpen}
         onCancel={() => {

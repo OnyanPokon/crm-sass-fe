@@ -1,22 +1,20 @@
-import { useAuth } from '@/hooks';
-import { useEffect } from 'react';
-import { Outlet, useNavigate, useSearchParams } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 
 const Auth = () => {
-  const { token } = useAuth();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const redirect = searchParams.get('redirect') || '/dashboard';
+  // const { token } = useAuth();
+  // const navigate = useNavigate();
+  // const [searchParams] = useSearchParams();
+  // const redirect = searchParams.get('redirect') || '/dashboard';
 
-  useEffect(() => {
-    if (!token) return;
+  // useEffect(() => {
+  //   if (!token) return;
 
-    if (redirect && !redirect.includes('/auth')) {
-      navigate(redirect);
-    } else {
-      navigate('/dashboard');
-    }
-  }, [navigate, redirect, token]);
+  //   if (redirect && !redirect.includes('/auth')) {
+  //     navigate(redirect);
+  //   } else {
+  //     navigate('/dashboard');
+  //   }
+  // }, [navigate, redirect, token]);
 
   return (
     <div className="w-full bg-slate-50 font-sans">

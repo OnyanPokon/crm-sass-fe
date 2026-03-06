@@ -3,7 +3,7 @@ import ReactFlow, { Background, Controls } from 'reactflow';
 import 'reactflow/dist/style.css';
 
 import { useFlowStore } from '@/store/flow.store';
-import { Badge, Button, Card, FloatButton, Form, Input, Menu, Modal, Tabs, Typography } from 'antd';
+import { Badge, Button, Card, FloatButton, Form, Input, Menu, Modal, Spin, Tabs, Typography } from 'antd';
 import { InfoOutlined, MenuOutlined, PlusOutlined } from '@ant-design/icons';
 import React from 'react';
 import { BaseNode } from '@/components';
@@ -19,8 +19,8 @@ import FilterNodeFormFields from './NodeFormFields/FilterNodeFormFields';
 import RecipientTypeNodeFormFields from './NodeFormFields/RecipientTypeNodeFormFields';
 import ConditionsFormFields from './NodeFormFields/ConditionsFormFields';
 import { useForm } from 'antd/es/form/Form';
-import TextArea from 'antd/es/input/TextArea';
 import PromtFormFields from './NodeFormFields/PromtFormFields';
+import RecipientTypeFormFields from './NodeFormFields/RecipientTypeFormFields';
 
 const nodeTypes = {
   base: BaseNode
@@ -31,130 +31,162 @@ const edgeTypes = {
 };
 
 export default function FlowCanvas() {
-  const { nodes, edges, onNodesChange, onEdgesChange, addEdgeLocal, addNode, loadFlow, reset } = useFlowStore();
+  const nodes = useFlowStore((s) => s.nodes);
+  const edges = useFlowStore((s) => s.edges);
+  const onNodesChange = useFlowStore((s) => s.onNodesChange);
+  const onEdgesChange = useFlowStore((s) => s.onEdgesChange);
+  const addEdgeLocal = useFlowStore((s) => s.addEdgeLocal);
+  const addNode = useFlowStore((s) => s.addNode);
+  const loadFlow = useFlowStore((s) => s.loadFlow);
+  const reset = useFlowStore((s) => s.reset);
+
   const { flowId } = useParams();
   const { success, error } = useNotification();
   const crudModal = useCrudModal();
+
   const [form] = useForm();
-
-  const [activeMenuKey, setActiveMenuKey] = React.useState('wa_input');
   const [modal, setModal] = React.useState({ open: false, modalData: null });
+  const [activeMenuKey, setActiveMenuKey] = React.useState(null);
+  const [isLoadingFlow, setIsLoadingFlow] = React.useState(true);
 
-  const { execute, ...getAllFlowNodeTypes } = useService(FlowNodeTypesService.getAll);
-  const { execute: fetchDetailFlows, ...getAllDetailFlows } = useService(FlowsService.getById);
-  const { execute: fetchFlowNodes, ...getAllFlowNodes } = useService(FlowNodesService.getAllByFlowId);
+  const { execute: fetchNodeTypes, data: nodeTypesData } = useService(FlowNodeTypesService.getAll);
+  const { execute: fetchDetailFlow, data: detailFlow } = useService(FlowsService.getById);
+  const { execute: fetchFlowNodes, data: flowNodesData } = useService(FlowNodesService.getAllByFlowId);
+
   const storeFlowNodes = useService(FlowNodesService.store);
   const updateFlowNode = useService(FlowNodesService.update);
 
-  const fetchFlows = React.useCallback(() => {
-    execute();
-  }, [execute]);
+  const FlowNodeTypes = React.useMemo(() => nodeTypesData ?? [], [nodeTypesData]);
+
+  const flowNodeTypeMap = React.useMemo(() => Object.fromEntries(FlowNodeTypes.map((t) => [t.id, t])), [FlowNodeTypes]);
+
+  const activeMenuData = React.useMemo(() => FlowNodeTypes.find((i) => i.tipe === activeMenuKey) ?? null, [FlowNodeTypes, activeMenuKey]);
+
+  const flowNodes = React.useMemo(() => flowNodesData ?? [], [flowNodesData]);
 
   React.useEffect(() => {
-    fetchFlows();
-    fetchDetailFlows(flowId);
-    fetchFlowNodes({ id: flowId });
-  }, [fetchDetailFlows, fetchFlowNodes, fetchFlows, flowId]);
-
-  const FlowNodeTypes = React.useMemo(() => {
-    return getAllFlowNodeTypes.data ?? [];
-  }, [getAllFlowNodeTypes.data]);
-
-  React.useEffect(() => {
-    if (!activeMenuKey && FlowNodeTypes.length > 0) {
+    if (!activeMenuKey && FlowNodeTypes.length) {
       setActiveMenuKey(FlowNodeTypes[0].tipe);
     }
   }, [FlowNodeTypes, activeMenuKey]);
 
-  const activeMenuData = React.useMemo(() => {
-    return FlowNodeTypes.find((item) => item.tipe === activeMenuKey) ?? null;
-  }, [FlowNodeTypes, activeMenuKey]);
-
-  const detailFlow = getAllDetailFlows.data ?? {};
-
-  const flowNodes = React.useMemo(() => {
-    return getAllFlowNodes.data ?? [];
-  }, [getAllFlowNodes.data]);
-
-  const flowNodeTypeMap = React.useMemo(() => {
-    return Object.fromEntries(FlowNodeTypes.map((type) => [type.id, type]));
-  }, [FlowNodeTypes]);
+  /*
+  |--------------------------------------------------------------------------
+  | DELETE EDGE
+  |--------------------------------------------------------------------------
+  */
 
   const handleDeleteEdge = React.useCallback(
     async ({ edgeId, target }) => {
-      const res = await updateFlowNode.execute(target, {
-        id_flow_node: null
-      });
+      const res = await updateFlowNode.execute(target, { id_flow_node: null });
 
       if (!res.isSuccess) {
         error('Gagal', res.message);
         return;
       }
 
-      onEdgesChange([
-        {
-          id: edgeId,
-          type: 'remove'
-        }
-      ]);
+      onEdgesChange([{ id: edgeId, type: 'remove' }]);
 
       success('Berhasil', 'Koneksi berhasil diputus');
     },
     [updateFlowNode, onEdgesChange, success, error]
   );
 
-  const isFlowLoadedRef = React.useRef(false);
+  /*
+  |--------------------------------------------------------------------------
+  | INITIAL LOAD FLOW
+  |--------------------------------------------------------------------------
+  */
 
   React.useEffect(() => {
-    if (isFlowLoadedRef.current || !flowNodes.length || !FlowNodeTypes.length) return;
+    if (!flowId) return;
 
-    const rfNodes = mapFlowNodesToReactFlowNodes(flowNodes, flowNodeTypeMap);
+    let mounted = true;
 
-    const rfEdges = mapFlowNodesToEdges(flowNodes, handleDeleteEdge);
+    const init = async () => {
+      try {
+        setIsLoadingFlow(true);
+        reset();
 
-    loadFlow({
-      nodes: rfNodes,
-      edges: rfEdges
-    });
+        const resTypes = await fetchNodeTypes();
+        if (!mounted || !resTypes?.isSuccess) return;
 
-    isFlowLoadedRef.current = true;
-  }, [flowNodes, FlowNodeTypes, flowNodeTypeMap, loadFlow, handleDeleteEdge]);
+        const resDetail = await fetchDetailFlow(flowId);
+        if (!mounted || !resDetail?.isSuccess) return;
 
-  React.useEffect(() => {
-    isFlowLoadedRef.current = false;
-  }, [flowId]);
+        const resNodes = await fetchFlowNodes({ id: flowId });
+        if (!mounted || !resNodes?.isSuccess) return;
 
-  React.useEffect(() => {
-    reset();
+        const nodeTypes = resTypes.data ?? [];
+        const nodes = resNodes.data ?? [];
 
-    fetchFlows();
-    fetchDetailFlows(flowId);
-    fetchFlowNodes({ id: flowId });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flowId]);
+        const typeMap = Object.fromEntries(nodeTypes.map((t) => [t.id, t]));
 
-  const handleAddToCanvas = async (type, values) => {
-    const deepCleanObject = (obj) => {
-      if (Array.isArray(obj)) {
-        return obj.filter((v) => v !== undefined && v !== null);
+        loadFlow({
+          nodes: mapFlowNodesToReactFlowNodes(nodes, typeMap),
+          edges: mapFlowNodesToEdges(nodes, handleDeleteEdge)
+        });
+      } catch (err) {
+        if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+          return;
+        }
+
+        console.error(err);
+      } finally {
+        if (mounted) setIsLoadingFlow(false);
       }
-
-      if (obj && typeof obj === 'object') {
-        return Object.fromEntries(
-          Object.entries(obj)
-            .map(([key, value]) => [key, deepCleanObject(value)])
-            .filter(([_, value]) => {
-              if (value === undefined || value === null) return false;
-              if (Array.isArray(value) && value.length === 0) return false;
-              if (typeof value === 'object' && Object.keys(value).length === 0) return false;
-              return true;
-            })
-        );
-      }
-
-      return obj;
     };
 
+    init();
+
+    return () => {
+      mounted = false;
+    };
+  }, [flowId]);
+
+  /*
+  |--------------------------------------------------------------------------
+  | ADD NODE
+  |--------------------------------------------------------------------------
+  */
+
+  const deepCleanObject = (obj) => {
+    if (Array.isArray(obj)) {
+      return obj.filter((v) => v !== undefined && v !== null);
+    }
+
+    if (obj && typeof obj === 'object') {
+      return Object.fromEntries(
+        Object.entries(obj)
+          .map(([k, v]) => [k, deepCleanObject(v)])
+          .filter(([_, v]) => {
+            if (v === undefined || v === null) return false;
+            if (Array.isArray(v) && !v.length) return false;
+            if (typeof v === 'object' && !Object.keys(v).length) return false;
+            return true;
+          })
+      );
+    }
+
+    return obj;
+  };
+
+  const handleNodeDragStop = async (_, node) => {
+    try {
+      await FlowNodesService.update(node.id, {
+        nama: node.data.title,
+        id_flow: flowId,
+        id_flow_node: node.data.id_flow_node,
+        id_flow_node_type: node.data.nodeTypeId,
+        opsi: node.data.options,
+        posisi: node.position
+      });
+    } catch (err) {
+      console.error('Failed update node position', err);
+    }
+  };
+
+  const handleAddToCanvas = async (type, values) => {
     const res = await storeFlowNodes.execute({
       nama: values.nama,
       id_flow: flowId,
@@ -176,16 +208,21 @@ export default function FlowCanvas() {
     addNode(rfNode);
 
     setModal({ open: false, modalData: null });
-    fetchFlowNodes({ id: flowId });
     form.resetFields();
+
     success('Berhasil', res.message);
 
     return true;
   };
 
+  /*
+  |--------------------------------------------------------------------------
+  | CONNECT EDGE
+  |--------------------------------------------------------------------------
+  */
+
   const onConnectHandler = React.useCallback(
-    async (params) => {
-      const { source, target } = params;
+    async ({ source, target }) => {
       if (!source || !target) return;
 
       const res = await updateFlowNode.execute(target, {
@@ -209,10 +246,14 @@ export default function FlowCanvas() {
     [updateFlowNode, addEdgeLocal, handleDeleteEdge]
   );
 
+  if (isLoadingFlow) {
+    return <Spin />;
+  }
+
   return (
     <div className="relative h-full flex-1">
       <Card className="absolute z-[98] w-fit max-w-sm">
-        <Typography.Title level={5}>Flow Canvas {detailFlow.nama}</Typography.Title>
+        <Typography.Title level={5}>Flow Canvas {detailFlow?.nama}</Typography.Title>
         <Typography.Text className="text-xs">Buat dan kelola alur otomatisasi Anda dengan mudah menggunakan Flow Canvas kami yang intuitif.</Typography.Text>
       </Card>
       <FloatButton
@@ -231,7 +272,7 @@ export default function FlowCanvas() {
               {
                 key: 'nama',
                 label: `Nama Flow`,
-                children: detailFlow.nama
+                children: detailFlow?.nama
               },
               {
                 key: 'deskripsi',
@@ -271,7 +312,7 @@ export default function FlowCanvas() {
         type="default"
         style={{ insetBlockEnd: 150, insetInlineEnd: 32 }}
       />
-      <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnectHandler} edgeTypes={edgeTypes}>
+      <ReactFlow onNodeDragStop={handleNodeDragStop} key={flowId} nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnectHandler} edgeTypes={edgeTypes}>
         <Background gap={12} />
         <Controls />
       </ReactFlow>
@@ -316,16 +357,10 @@ export default function FlowCanvas() {
                           <Tabs.TabPane tab="filter" key="filter">
                             <FilterNodeFormFields />
                           </Tabs.TabPane>
-                          <Tabs.TabPane tab="Tipe Recipan" key="tipe_recipient">
-                            <RecipientTypeNodeFormFields />
-                          </Tabs.TabPane>
                         </>
                       )}
                       {activeMenuData.tipe === 'if' && (
                         <>
-                          <Tabs.TabPane tab="phone" key="phone">
-                            <PhoneNodeFormFields />
-                          </Tabs.TabPane>
                           <Tabs.TabPane tab="Kondisi" key="kondisi">
                             <ConditionsFormFields data={flowNodes} />
                           </Tabs.TabPane>
@@ -333,11 +368,21 @@ export default function FlowCanvas() {
                       )}
                       {activeMenuData.tipe === 'ai' && (
                         <>
-                          <Tabs.TabPane tab="phone" key="phone">
-                            <PhoneNodeFormFields />
-                          </Tabs.TabPane>
                           <Tabs.TabPane tab="AI" key="ai">
                             <PromtFormFields />
+                            <Form.Item name="phone_ids" hidden initialValue={['']}>
+                              <Input type="hidden" />
+                            </Form.Item>
+                          </Tabs.TabPane>
+                        </>
+                      )}
+                      {activeMenuData.tipe === 'classification' && (
+                        <>
+                          <Tabs.TabPane tab="Tipe Recipan Flow" key="flow_recipient_type">
+                            <RecipientTypeNodeFormFields />
+                          </Tabs.TabPane>
+                          <Tabs.TabPane tab="Phone" key="phone">
+                            <PhoneNodeFormFields />
                           </Tabs.TabPane>
                         </>
                       )}

@@ -3,8 +3,6 @@ import { Descriptions, List, Modal, Table, Typography } from 'antd';
 import PropTypes from 'prop-types';
 
 export default function ReadModal({ title, isModalOpen, close, data, type = ReadModalType.PARAGRAPH, isLoading = false, columns = [], width, ...props }) {
-  console.log(width);
-
   const jsxs = {
     [ReadModalType.PARAGRAPH]: data?.render ? (
       data.render()

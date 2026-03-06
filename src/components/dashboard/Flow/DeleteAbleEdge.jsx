@@ -15,34 +15,41 @@ export default function DeletableEdge({ id, sourceX, sourceY, targetX, targetY, 
 
   return (
     <>
+      <path d={edgePath} fill="none" strokeOpacity={0} strokeWidth={20} className="react-flow__edge-interaction" style={{ pointerEvents: 'stroke', cursor: 'pointer' }} />
       <path
         id={id}
         d={edgePath}
         className="react-flow__edge-path"
         style={{
           strokeWidth: selected ? 4 : 3,
-          pointerEvents: 'stroke'
+          pointerEvents: 'none'
         }}
       />
-
       {selected && (
         <EdgeLabelRenderer>
-          <Button
-            className="edge-delete-btn"
+          <div
             style={{
               position: 'absolute',
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
               pointerEvents: 'all'
             }}
-            icon={<CloseOutlined className="text-xs" />}
-            size="small"
-            shape="circle"
-            danger
-            onClick={(e) => {
-              e.stopPropagation();
-              data.onDelete({ edgeId: id, target: data.target });
-            }}
-          />
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <Button
+              icon={<CloseOutlined />}
+              size="small"
+              shape="circle"
+              danger
+              type="primary"
+              onClick={(e) => {
+                e.stopPropagation();
+                data.onDelete({
+                  edgeId: id,
+                  target: data.target
+                });
+              }}
+            />
+          </div>
         </EdgeLabelRenderer>
       )}
     </>

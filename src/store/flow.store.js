@@ -10,13 +10,17 @@ export const useFlowStore = create((set, get) => ({
   ...initialState,
 
   loadFlow: (flow) => {
-    set({
-      nodes: flow.nodes || [],
-      edges: flow.edges || []
-    });
+    set(() => ({
+      nodes: [...(flow.nodes || [])], // spread wajib
+      edges: [...(flow.edges || [])]
+    }));
   },
 
-  reset: () => set(initialState),
+  reset: () =>
+    set(() => ({
+      nodes: [], // jangan pakai initialState
+      edges: []
+    })),
 
   removeNode: (nodeId) =>
     set((state) => ({
@@ -47,5 +51,20 @@ export const useFlowStore = create((set, get) => ({
   addNode: (node) =>
     set({
       nodes: [...get().nodes, node]
-    })
+    }),
+
+  updateNodeData: (nodeId, newData) =>
+    set((state) => ({
+      nodes: state.nodes.map((node) =>
+        node.id === nodeId
+          ? {
+              ...node,
+              data: {
+                ...node.data,
+                ...newData
+              }
+            }
+          : node
+      )
+    }))
 }));

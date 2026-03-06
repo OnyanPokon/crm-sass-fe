@@ -2,11 +2,12 @@ import { DataTable, DataTableHeader } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { Button, Card, Space } from 'antd';
+import { Button, Card, Skeleton, Space } from 'antd';
 import { recipientTypesFormFields } from './FormFields';
 import { RecipientTypesService } from '@/services';
 import React from 'react';
 import { toSlug } from '@/utils/toSlug';
+import { RecipientTypes as RecipientTypeModel } from '@/models';
 
 const RecipientTypes = () => {
   const modal = useCrudModal();
@@ -20,7 +21,8 @@ const RecipientTypes = () => {
   const fetchRecipientTypes = React.useCallback(() => {
     execute({
       page: pagination.page,
-      perPage: pagination.perPage
+      perPage: pagination.perPage,
+      search: ''
     });
   }, [execute, pagination.page, pagination.perPage]);
 
@@ -49,6 +51,7 @@ const RecipientTypes = () => {
         <Space size="small">
           <Button
             icon={<EditOutlined />}
+            shape="circle"
             variant="outlined"
             color="primary"
             onClick={() => {
@@ -71,6 +74,7 @@ const RecipientTypes = () => {
           />
           <Button
             icon={<DeleteOutlined />}
+            shape="circle"
             variant="outlined"
             color="danger"
             onClick={() => {
@@ -111,11 +115,12 @@ const RecipientTypes = () => {
     });
   };
   return (
-    <Card>
-      <DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTTYPES} />
-      <div className="w-full max-w-full overflow-x-auto">
-        <DataTable data={recipientTypes} columns={column} loading={getAllRecipientTypes.isLoading} pagination={pagination} />
-      </div>
+    <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTTYPES} model={RecipientTypeModel} />}>
+      <Skeleton loading={getAllRecipientTypes.isLoading}>
+        <div className="w-full max-w-full overflow-x-auto">
+          <DataTable data={recipientTypes} columns={column} pagination={pagination} />
+        </div>
+      </Skeleton>
     </Card>
   );
 };

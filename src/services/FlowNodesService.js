@@ -59,8 +59,8 @@ export default class FlowNodesService {
    *  errors?: { [key: string]: string[] };
    * }>}
    */
-  static async update(id, data, token) {
-    return await api.patch(`/flow-node/${id}`, { body: FlowNodes.toApiData(data), token });
+  static async update(id, data) {
+    return await api.patch(`/flow-node/${id}`, { body: FlowNodes.toApiData(data) });
   }
 
   /**

@@ -1,73 +1,159 @@
-import { Action } from '@/constants';
-import { useAuth } from '@/hooks';
-import { DeleteOutlined, ExportOutlined, ImportOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Skeleton, Typography } from 'antd';
+import { DeleteOutlined, DownloadOutlined, ExportOutlined, FilterOutlined, ImportOutlined, MenuOutlined, PlusOutlined } from '@ant-design/icons';
+import { Button, Dropdown, Input, Popover, Skeleton, Typography } from 'antd';
 import PropTypes from 'prop-types';
+import Crud from './Crud';
 
-const { DELETE } = Action;
+const { Title } = Typography;
 
-const { Title, Text } = Typography;
+export default function DataHeader({ modul, selectedData, onStore, onDeleteBatch, children, onImport, onExport, onSearch, filter }) {
+  const hasImportCapability = !!onImport && typeof onImport === 'object';
 
-export default function DataHeader({ modul, subtitle, selectedData, onStore, onDeleteBatch, model, children, onImport, onExport }) {
-  const { user } = useAuth();
-  const something = true;
+  const importMenuItems = hasImportCapability
+    ? [
+        {
+          key: 'import',
+          label: 'Import Data',
+          onClick: () => onImport.importHandler?.()
+        }
+      ]
+    : [];
+
+  const menuItems = [];
+
+  if (onStore) {
+    menuItems.push({
+      label: 'Tambah',
+      key: 'create',
+      icon: <PlusOutlined />
+    });
+  }
+  if (onDeleteBatch) {
+    menuItems.push({
+      label: `Hapus ${selectedData?.length || 0} Pilihan`,
+      key: 'deletebatch',
+      icon: <DeleteOutlined />
+    });
+  }
+  if (onImport) {
+    menuItems.push(
+      {
+        label: 'Import Data',
+        key: 'import',
+        icon: <ImportOutlined />
+      },
+      {
+        label: 'Download Template',
+        key: 'template',
+        icon: <DownloadOutlined />
+      }
+    );
+  }
+  if (onExport) {
+    menuItems.push({
+      label: 'Export Data',
+      key: 'export',
+      icon: <ExportOutlined />
+    });
+  }
+
+  const handleMenuClick = ({ key }) => {
+    switch (key) {
+      case 'create':
+        onStore?.();
+        break;
+      case 'deletebatch':
+        onDeleteBatch?.();
+        break;
+      case 'import':
+        onImport?.importHandler?.();
+        break;
+      case 'export':
+        onExport?.();
+        break;
+      default:
+        console.warn('Unhandled menu action:', key);
+    }
+  };
 
   return (
     <>
-      <div className="mb-6">
-        {modul ? <Title level={5}>Data {modul}</Title> : <Skeleton.Input size="small" />}
-        {subtitle &&
-          (typeof subtitle === 'string' ? (
-            <Text type="secondary" style={{ display: 'block', marginTop: '10px' }}>
-              {subtitle}
-            </Text>
+      <div className="my-4 inline-flex w-full items-center justify-between">
+        <div className="">
+          {modul ? (
+            <Title level={5} style={{ margin: 0 }}>
+              Data {modul}
+            </Title>
           ) : (
-            subtitle
-          ))}
-      </div>
-      {/* {(children || (user && user.eitherCan([DELETE, model], [CREATE, model]))) && ( */}
-      {something && (
-        <div className="mb-6 flex flex-col-reverse justify-end gap-2 empty:hidden md:flex-row">
-          {user && user.can(DELETE, model) && onDeleteBatch && (
-            <Button className="me-auto" icon={<DeleteOutlined />} variant="solid" color="danger" disabled={!selectedData?.length} onClick={onDeleteBatch}>
-              Hapus {selectedData?.length || null} Pilihan
-            </Button>
+            <Skeleton.Input size="small" />
           )}
-          {onStore && (
-            <Button icon={<PlusOutlined />} type="primary" onClick={onStore}>
-              Tambah
-            </Button>
-          )}
-          {/* {user && user.can(CREATE, model) && onStore && (
-            <Button icon={<PlusOutlined />} type="primary" onClick={onStore}>
-              Tambah
-            </Button>
-          )} */}
-          {onImport && (
-            <Button variant="solid" icon={<ImportOutlined />} onClick={onImport}>
-              Import
-            </Button>
-          )}
-          {onExport && (
-            <Button variant="solid" icon={<ExportOutlined />} onClick={onExport}>
-              Export
-            </Button>
-          )}
-
-          {children}
         </div>
-      )}
+        <div className="md:hidden">
+          <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }}>
+            <Button color="default" variant="link">
+              <MenuOutlined />
+            </Button>
+          </Dropdown>
+        </div>
+        <div className="hidden flex-col-reverse items-center justify-end gap-2 empty:hidden md:flex md:flex-row">
+          <div className="mt-6 inline-flex items-center gap-x-2 lg:mt-0">
+            {onSearch && <Input.Search style={{ margin: 0 }} onSearch={onSearch} className="mt-6 w-full lg:mt-0 lg:w-fit" placeholder="Cari Data" allowClear />}
+            {filter && (
+              <Popover placement="leftBottom" trigger="click" content={<Crud formFields={filter.formFields} initialData={filter.initialData} isLoading={filter.isLoading} onSubmit={filter.onSubmit} type="create" />}>
+                <Button icon={<FilterOutlined />} />
+              </Popover>
+            )}
+          </div>
+          <>
+            {onDeleteBatch && (
+              <Button className="me-auto" icon={<DeleteOutlined />} variant="solid" color="danger" disabled={!selectedData?.length} onClick={onDeleteBatch}>
+                Hapus {selectedData?.length || null} Pilihan
+              </Button>
+            )}
+
+            {onStore && (
+              <Button icon={<PlusOutlined />} variant="outlined" color="primary" shape="round" onClick={onStore}>
+                Tambah
+              </Button>
+            )}
+            {onImport && (
+              <div className="hidden lg:flex">
+                <Dropdown.Button icon={<ImportOutlined />} menu={{ items: importMenuItems }}>
+                  Import
+                </Dropdown.Button>
+              </div>
+            )}
+            {onExport && (
+              <Button className="hidden lg:flex" variant="solid" icon={<ExportOutlined />} onClick={onExport}>
+                Export
+              </Button>
+            )}
+
+            {children}
+          </>
+        </div>
+      </div>
+      <div className="md:hidden">
+        <div className="mb-4 inline-flex w-full items-center gap-x-2 lg:mt-0">
+          {onSearch && <Input.Search style={{ margin: 0 }} onSearch={onSearch} className="mt-6 w-full lg:mt-0 lg:w-fit" placeholder="Cari Data" allowClear />}
+          {filter && (
+            <Popover placement="leftBottom" trigger="click" content={<Crud formFields={filter.formFields} initialData={filter.initialData} isLoading={filter.isLoading} onSubmit={filter.onSubmit} type="create" />}>
+              <Button icon={<FilterOutlined />} />
+            </Popover>
+          )}
+        </div>
+      </div>
     </>
   );
 }
 
 DataHeader.propTypes = {
   modul: PropTypes.string,
-  subtitle: PropTypes.node,
   onVerify: PropTypes.func,
   onStore: PropTypes.func,
-  onImport: PropTypes.func,
+  onImport: PropTypes.object,
   onExport: PropTypes.func,
+  onSearch: PropTypes.func,
+  filter: PropTypes.object,
   onDeleteBatch: PropTypes.func,
   selectedData: PropTypes.array,
   model: PropTypes.func,

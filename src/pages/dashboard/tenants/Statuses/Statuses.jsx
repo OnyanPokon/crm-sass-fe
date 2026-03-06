@@ -2,7 +2,7 @@ import { DataTable } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { AudioOutlined, ClockCircleOutlined, DeleteOutlined, DownOutlined, ExclamationOutlined, FileImageOutlined, FontSizeOutlined, PlusOutlined, ScheduleOutlined, ThunderboltOutlined, VideoCameraOutlined } from '@ant-design/icons';
-import { Button, Card, Dropdown, Image, Space, Typography } from 'antd';
+import { Button, Card, Dropdown, Image, Skeleton, Space, Typography } from 'antd';
 import React from 'react';
 import { statusFormFields } from './FormFields';
 import { PhonesService, StatusesService } from '@/services';
@@ -275,6 +275,7 @@ const Statuses = () => {
         <Space size="small">
           <Button
             icon={<ExclamationOutlined />}
+            shape="circle"
             variant="outlined"
             color="primary"
             onClick={() => {
@@ -339,6 +340,7 @@ const Statuses = () => {
           />
           <Button
             icon={<DeleteOutlined />}
+            shape="circle"
             variant="outlined"
             color="danger"
             onClick={() => {
@@ -378,9 +380,11 @@ const Statuses = () => {
             </Button>
           </Dropdown>
         </div>
-        <div className="w-full max-w-full overflow-x-auto">
-          <DataTable data={statuses} columns={column} loading={getAllStatuses.isLoading} pagination={pagination} />
-        </div>
+        <Skeleton loading={getAllStatuses.isLoading}>
+          <div className="w-full max-w-full overflow-x-auto">
+            <DataTable data={statuses} columns={column} loading={getAllStatuses.isLoading} pagination={pagination} />
+          </div>
+        </Skeleton>
       </Card>
     </div>
   );

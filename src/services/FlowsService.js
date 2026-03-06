@@ -76,7 +76,7 @@ export default class FlowsService {
    * }>}
    */
   static async update(id, data, token) {
-    return await api.patch(`/flow/edit/${id}`, { body: Flows.toApiData(data), token });
+    return await api.patch(`/flow/${id}`, { body: Flows.toApiData(data), token });
   }
 
   /**

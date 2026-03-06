@@ -13,10 +13,10 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  useEffect(() => {
-    if (token) return;
-    navigate(`/auth/login?redirect=${pathname}`);
-  }, [navigate, token, pathname]);
+  // useEffect(() => {
+  //   if (token) return;
+  //   navigate(`/auth/login?redirect=${pathname}`);
+  // }, [navigate, token, pathname]);
 
   // const breadcrumbItems = generateBreadcrumb(dashboardLink, pathname);
 
