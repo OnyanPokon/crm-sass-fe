@@ -1,6 +1,7 @@
-import VariablePicker from '@/pages/dashboard/tenants/Flows/NodeFormFields/VariabelPicker';
-import { Form, Select } from 'antd';
+import VariablePicker from '@/pages/dashboard/Flows/NodeFormFields/VariabelPicker';
+import { Form, Select, Tag } from 'antd';
 import React from 'react';
+import { useVariableMapper } from '@/hooks';
 
 /* eslint-disable react/prop-types */
 const VariableTagSelect = ({ name, label, placeholder }) => {
@@ -11,12 +12,28 @@ const VariableTagSelect = ({ name, label, placeholder }) => {
 
   const value = form.getFieldValue(name) || [];
 
+  const { translateToName, translateToId } = useVariableMapper();
+
   const insertVariable = (variable) => {
-    setInputValue((prev) => (prev ? `${prev} ${variable}` : variable));
+    setInputValue((prev) => (prev ? `${prev} ${variable.name}` : variable.name));
 
     requestAnimationFrame(() => {
       selectRef.current?.focus();
     });
+  };
+
+  const tagRender = (props) => {
+    const { value, closable, onClose } = props;
+    const onPreventMouseDown = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    return (
+      <Tag onMouseDown={onPreventMouseDown} closable={closable} onClose={onClose} style={{ marginRight: 3 }}>
+        {translateToName(value)}
+      </Tag>
+    );
   };
 
   return (
@@ -31,10 +48,12 @@ const VariableTagSelect = ({ name, label, placeholder }) => {
           searchValue={inputValue}
           onSearch={setInputValue}
           onChange={(val) => {
-            form.setFieldValue(name, val);
+            const mappedVal = val.map((v) => translateToId(v));
+            form.setFieldValue(name, mappedVal);
             setInputValue('');
           }}
           tokenSeparators={[]}
+          tagRender={tagRender}
           dropdownRender={() => (
             <div className="px-2 py-2">
               <VariablePicker onSelect={insertVariable} />

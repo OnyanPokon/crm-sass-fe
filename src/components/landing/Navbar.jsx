@@ -60,8 +60,8 @@ const Navbar = () => {
         )}
       </div>
       <div className="flex items-center justify-end gap-x-4">
-        <Button variant="solid" color="primary" icon={<UserOutlined />} onClick={() => navigate('/auth/login')}>
-          Masuk
+        <Button variant="solid" color="primary" icon={<UserOutlined />} onClick={() => navigate('/dashboard')}>
+          Ke Dashboard
         </Button>
       </div>
     </div>

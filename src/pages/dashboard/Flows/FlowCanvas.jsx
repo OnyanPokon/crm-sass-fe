@@ -120,6 +120,8 @@ export default function FlowCanvas() {
         const nodeTypes = resTypes.data ?? [];
         const nodes = resNodes.data ?? [];
 
+        useFlowStore.getState().setNodeTypes(nodeTypes);
+
         const typeMap = Object.fromEntries(nodeTypes.map((t) => [t.id, t]));
 
         loadFlow({
@@ -142,6 +144,7 @@ export default function FlowCanvas() {
     return () => {
       mounted = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flowId]);
 
   /*
@@ -187,12 +190,18 @@ export default function FlowCanvas() {
   };
 
   const handleAddToCanvas = async (type, values) => {
+    let cleanedOpsi = deepCleanObject(values);
+
+    if (type.tipe === 'if' && !cleanedOpsi.conditions) {
+      cleanedOpsi.conditions = [];
+    }
+
     const res = await storeFlowNodes.execute({
       nama: values.nama,
       id_flow: flowId,
       id_flow_node: null,
       id_flow_node_type: type.id,
-      opsi: deepCleanObject(values),
+      opsi: cleanedOpsi,
       posisi: { x: 100, y: 100 }
     });
 
@@ -363,6 +372,9 @@ export default function FlowCanvas() {
                         <>
                           <Tabs.TabPane tab="Kondisi" key="kondisi">
                             <ConditionsFormFields data={flowNodes} />
+                            <Form.Item name="phone_ids" hidden initialValue={['']}>
+                              <Input type="hidden" />
+                            </Form.Item>
                           </Tabs.TabPane>
                         </>
                       )}

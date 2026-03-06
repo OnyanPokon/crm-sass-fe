@@ -1,11 +1,11 @@
-import { DataTable, DataTableHeader } from '@/components';
+import { DataTable, DataTableHeader, PageExplanation } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { Button, Card, Skeleton, Space } from 'antd';
 import { recipientTypesFormFields } from './FormFields';
 import { RecipientTypesService } from '@/services';
-import React from 'react';
+import React, { useState } from 'react';
 import { toSlug } from '@/utils/toSlug';
 import { RecipientTypes as RecipientTypeModel } from '@/models';
 
@@ -16,15 +16,16 @@ const RecipientTypes = () => {
   const storeRecipientTypes = useService(RecipientTypesService.store);
   const updateRecipientTypes = useService(RecipientTypesService.update);
   const deleteRecipientTypes = useService(RecipientTypesService.delete);
+  const [filterValues, setFilterValues] = useState({ search: '' });
   const pagination = usePagination({ totalData: getAllRecipientTypes.totalData });
 
   const fetchRecipientTypes = React.useCallback(() => {
     execute({
       page: pagination.page,
       perPage: pagination.perPage,
-      search: ''
+      search: filterValues.search
     });
-  }, [execute, pagination.page, pagination.perPage]);
+  }, [execute, filterValues.search, pagination.page, pagination.perPage]);
 
   React.useEffect(() => {
     fetchRecipientTypes();
@@ -114,14 +115,20 @@ const RecipientTypes = () => {
       }
     });
   };
+
+  const onImport = () => {};
+
   return (
-    <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTTYPES} model={RecipientTypeModel} />}>
-      <Skeleton loading={getAllRecipientTypes.isLoading}>
-        <div className="w-full max-w-full overflow-x-auto">
-          <DataTable data={recipientTypes} columns={column} pagination={pagination} />
-        </div>
-      </Skeleton>
-    </Card>
+    <>
+      <PageExplanation title={Modul.RECIPIENTTYPES} subTitle="Kelola tipe penerima pesan untuk mengelompokkan recipient seperti customer, lead, reseller, atau partner." />
+      <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTTYPES} model={RecipientTypeModel} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={onImport} />}>
+        <Skeleton loading={getAllRecipientTypes.isLoading}>
+          <div className="w-full max-w-full overflow-x-auto">
+            <DataTable data={recipientTypes} columns={column} pagination={pagination} />
+          </div>
+        </Skeleton>
+      </Card>
+    </>
   );
 };
 

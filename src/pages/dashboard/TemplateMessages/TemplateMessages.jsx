@@ -1,4 +1,4 @@
-import { DataTable, DataTableHeader } from '@/components';
+import { DataTable, DataTableHeader, PageExplanation } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { DatabaseOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
@@ -16,14 +16,16 @@ const TemplateMessages = () => {
   const storeTemplateMessage = useService(TemplateMessagesService.store);
   const updateTemplateMessage = useService(TemplateMessagesService.update);
   const deleteTemplateMessage = useService(TemplateMessagesService.delete);
+  const [filterValues, setFilterValues] = React.useState({ search: '' });
   const pagination = usePagination({ totalData: getAllTemplateMessages.totalData });
 
   const fetchTemplateMessages = React.useCallback(() => {
     execute({
       page: pagination.page,
-      perPage: pagination.perPage
+      perPage: pagination.perPage,
+      search: filterValues.search
     });
-  }, [execute, pagination.page, pagination.perPage]);
+  }, [execute, filterValues.search, pagination.page, pagination.perPage]);
 
   React.useEffect(() => {
     fetchTemplateMessages();
@@ -110,14 +112,20 @@ const TemplateMessages = () => {
       }
     });
   };
+
+  const onImport = () => {};
+
   return (
-    <Card title={<DataTableHeader onStore={onCreate} modul={Modul.TEMPLATE_MESSAGE} />}>
-      <Skeleton loading={getAllTemplateMessages.isLoading}>
-        <div className="w-full max-w-full overflow-x-auto">
-          <DataTable data={templateMessages} columns={column} loading={getAllTemplateMessages.isLoading} pagination={pagination} />
-        </div>
-      </Skeleton>
-    </Card>
+    <>
+      <PageExplanation title={Modul.TEMPLATE_MESSAGE} subTitle="Buat dan kelola template pesan untuk mempercepat proses komunikasi dengan pelanggan." />
+      <Card title={<DataTableHeader onStore={onCreate} modul={Modul.TEMPLATE_MESSAGE} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={onImport} />}>
+        <Skeleton loading={getAllTemplateMessages.isLoading}>
+          <div className="w-full max-w-full overflow-x-auto">
+            <DataTable data={templateMessages} columns={column} loading={getAllTemplateMessages.isLoading} pagination={pagination} />
+          </div>
+        </Skeleton>
+      </Card>
+    </>
   );
 };
 

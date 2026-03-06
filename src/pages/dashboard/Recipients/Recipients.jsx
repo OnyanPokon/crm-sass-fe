@@ -1,4 +1,4 @@
-import { DataTable, DataTableHeader } from '@/components';
+import { DataTable, DataTableHeader, PageExplanation } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { CheckCircleFilled, DeleteOutlined, EditOutlined } from '@ant-design/icons';
@@ -16,14 +16,16 @@ const Recipients = () => {
   const storeRecipient = useService(RecipientsService.store);
   const updateRecipient = useService(RecipientsService.update);
   const deleteRecipient = useService(RecipientsService.delete);
+  const [filterValues, setFilterValues] = React.useState({ search: '' });
   const pagination = usePagination({ totalData: getAllRecipients.totalData });
 
   const fetchRecipients = React.useCallback(() => {
     execute({
       page: pagination.page,
-      perPage: pagination.perPage
+      perPage: pagination.perPage,
+      search: filterValues.search
     });
-  }, [execute, pagination.page, pagination.perPage]);
+  }, [execute, filterValues.search, pagination.page, pagination.perPage]);
 
   React.useEffect(() => {
     fetchRecipients();
@@ -121,33 +123,39 @@ const Recipients = () => {
       }
     });
   };
+
+  const onImport = () => {};
+
   return (
-    <div className="grid w-full grid-cols-12 gap-4">
-      <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTS} />} className="col-span-8 w-full">
-        <Skeleton loading={getAllRecipients.isLoading}>
-          <div className="w-full max-w-full overflow-x-auto">
-            <DataTable data={recipient} columns={column} loading={getAllRecipients.isLoading} pagination={pagination} />
-          </div>
-        </Skeleton>
-      </Card>
-      <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTTYPES} />} className="col-span-4 h-fit w-full">
-        <Skeleton loading={getAllRecipientTypes.isLoading}>
-          <div className="w-full max-w-full overflow-x-auto">
-            <List
-              size="small"
-              bordered
-              dataSource={recipientTypes}
-              renderItem={(item) => (
-                <List.Item>
-                  <CheckCircleFilled className="me-2 text-green-500" />
-                  {item.nama}
-                </List.Item>
-              )}
-            />
-          </div>
-        </Skeleton>
-      </Card>
-    </div>
+    <>
+      <PageExplanation title={Modul.RECIPIENTS} subTitle="Kelola daftar penerima pesan untuk kebutuhan broadcast dan komunikasi." />
+      <div className="grid w-full grid-cols-12 gap-4">
+        <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTS} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={onImport} />} className="col-span-8 w-full">
+          <Skeleton loading={getAllRecipients.isLoading}>
+            <div className="w-full max-w-full overflow-x-auto">
+              <DataTable data={recipient} columns={column} loading={getAllRecipients.isLoading} pagination={pagination} />
+            </div>
+          </Skeleton>
+        </Card>
+        <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTTYPES} />} className="col-span-4 h-fit w-full">
+          <Skeleton loading={getAllRecipientTypes.isLoading}>
+            <div className="w-full max-w-full overflow-x-auto">
+              <List
+                size="small"
+                bordered
+                dataSource={recipientTypes}
+                renderItem={(item) => (
+                  <List.Item>
+                    <CheckCircleFilled className="me-2 text-green-500" />
+                    {item.nama}
+                  </List.Item>
+                )}
+              />
+            </div>
+          </Skeleton>
+        </Card>
+      </div>
+    </>
   );
 };
 

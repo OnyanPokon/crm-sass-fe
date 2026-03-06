@@ -3,11 +3,17 @@ import { addEdge, applyNodeChanges, applyEdgeChanges } from 'reactflow';
 
 const initialState = {
   nodes: [],
-  edges: []
+  edges: [],
+  nodeTypes: []
 };
 
 export const useFlowStore = create((set, get) => ({
   ...initialState,
+
+  setNodeTypes: (nodeTypes) =>
+    set(() => ({
+      nodeTypes
+    })),
 
   loadFlow: (flow) => {
     set(() => ({

@@ -1,16 +1,18 @@
-import { DataTable, DataTableHeader } from '@/components';
+import { DataTable, DataTableHeader, PageExplanation } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { ClockCircleOutlined, DeleteOutlined, ExclamationOutlined, ScheduleOutlined, ThunderboltOutlined } from '@ant-design/icons';
-import { Button, Card, Image, Skeleton, Space } from 'antd';
+import { Button, Card, Skeleton, Space } from 'antd';
 import React from 'react';
 import { InputType } from '@/constants';
 import dayjs from 'dayjs';
 import dateFormatter from '@/utils/dateFormatter';
 import { MessagesService, PhonesService, RecipientsService, RecipientTypesService, TemplateMessagesService } from '@/services';
 import { messageFormFields } from './FormFields';
+import { useNavigate } from 'react-router-dom';
 
 const Messages = () => {
+  const naivgate = useNavigate();
   const modal = useCrudModal();
   const { success, error } = useNotification();
   const { execute, ...getAllMessages } = useService(MessagesService.getAll);
@@ -20,14 +22,16 @@ const Messages = () => {
   const { execute: fetchPhones, ...getAllPhones } = useService(PhonesService.getAll);
   const deleteMessage = useService(MessagesService.delete);
   const storeMessage = useService(MessagesService.store);
+  const [filterValues, setFilterValues] = React.useState({ search: '' });
   const pagination = usePagination({ totalData: getAllMessages.totalData });
 
   const fetchMessages = React.useCallback(() => {
     execute({
       page: pagination.page,
-      perPage: pagination.perPage
+      perPage: pagination.perPage,
+      search: filterValues.search
     });
-  }, [execute, pagination.page, pagination.perPage]);
+  }, [execute, filterValues.search, pagination.page, pagination.perPage]);
 
   React.useEffect(() => {
     fetchMessages();
@@ -121,7 +125,7 @@ const Messages = () => {
     }
 
     modal.create({
-      title: `Tambah ${Modul.MESSAGE} ${time} `,
+      title: `Tambah ${Modul.BROADCAST} ${time} `,
       formFields: fields,
       onSubmit: async (values) => {
         const payload = {
@@ -151,6 +155,8 @@ const Messages = () => {
     });
   };
 
+  const onImport = () => {};
+
   const column = [
     {
       title: 'Nama',
@@ -176,61 +182,7 @@ const Messages = () => {
       title: 'Aksi',
       render: (_, record) => (
         <Space size="small">
-          <Button
-            icon={<ExclamationOutlined />}
-            shape="circle"
-            variant="outlined"
-            color="primary"
-            onClick={() => {
-              let data = [
-                {
-                  key: 'nama',
-                  label: `Nama ${Modul.MESSAGE}`,
-                  children: record.nama
-                },
-                {
-                  key: 'tanggal_mulai',
-                  label: `Tanggal Publish Dimulai ${Modul.MESSAGE}`,
-                  children: dateFormatter(record.tanggal_mulai)
-                },
-                {
-                  key: 'tanggal_berakhir',
-                  label: `Tanggal Publish Berakhir ${Modul.MESSAGE}`,
-                  children: dateFormatter(record.tanggal_berakhir)
-                }
-              ];
-
-              switch (record.tipe) {
-                case 'image':
-                  data.push({
-                    key: 'file',
-                    label: `File ${Modul.MESSAGE}`,
-                    children: <Image src={record.image} />
-                  });
-                  break;
-                case 'video':
-                  data.push({
-                    key: 'file',
-                    label: `File ${Modul.MESSAGE}`,
-                    children: <video src={record.file} controls style={{ width: '100%', maxHeight: 400, borderRadius: 8 }} />
-                  });
-                  break;
-
-                case 'audio':
-                  data.push({
-                    key: 'file',
-                    label: `File ${Modul.MESSAGE}`,
-                    children: <audio src={record.file} controls style={{ width: '100%' }} />
-                  });
-                  break;
-              }
-
-              modal.show.description({
-                title: record.nama,
-                data: data
-              });
-            }}
-          />
+          <Button icon={<ExclamationOutlined />} shape="circle" variant="outlined" color="primary" onClick={() => naivgate(`/dashboard/broadcast/${record.id}/recipients`)} />
           <Button
             icon={<DeleteOutlined />}
             shape="circle"
@@ -238,7 +190,7 @@ const Messages = () => {
             color="danger"
             onClick={() => {
               modal.delete.default({
-                title: `Delete ${Modul.MESSAGE}`,
+                title: `Delete ${Modul.BROADCAST}`,
                 onSubmit: async (values) => {
                   const { message, isSuccess } = await deleteMessage.execute(record.id, values);
                   if (isSuccess) {
@@ -258,15 +210,18 @@ const Messages = () => {
   ];
 
   return (
-    <div className="grid w-full grid-cols-12 gap-4">
-      <Card title={<DataTableHeader modul={Modul.MESSAGE} onStore={handleMenuClick} />} className="col-span-12 w-full">
-        <Skeleton loading={getAllMessages.isLoading}>
-          <div className="w-full max-w-full overflow-x-auto">
-            <DataTable data={messages} columns={column} loading={getAllMessages.isLoading} pagination={pagination} />
-          </div>
-        </Skeleton>
-      </Card>
-    </div>
+    <>
+      <PageExplanation title={Modul.BROADCAST} subTitle="Kelola kampanye pesan siaran dan promosikan informasi penting ke banyak penerima sekaligus." />
+      <div className="grid w-full grid-cols-12 gap-4">
+        <Card title={<DataTableHeader modul={Modul.BROADCAST} onStore={handleMenuClick} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={onImport} />} className="col-span-12 w-full">
+          <Skeleton loading={getAllMessages.isLoading}>
+            <div className="w-full max-w-full overflow-x-auto">
+              <DataTable data={messages} columns={column} loading={getAllMessages.isLoading} pagination={pagination} />
+            </div>
+          </Skeleton>
+        </Card>
+      </div>
+    </>
   );
 };
 
