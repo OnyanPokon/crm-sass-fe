@@ -58,15 +58,9 @@ export default function FlowCanvas() {
 
   const FlowNodeTypes = React.useMemo(() => nodeTypesData ?? [], [nodeTypesData]);
 
-  const flowNodeTypeMap = React.useMemo(
-    () => Object.fromEntries(FlowNodeTypes.map((t) => [t.id, t])),
-    [FlowNodeTypes]
-  );
+  const flowNodeTypeMap = React.useMemo(() => Object.fromEntries(FlowNodeTypes.map((t) => [t.id, t])), [FlowNodeTypes]);
 
-  const activeMenuData = React.useMemo(
-    () => FlowNodeTypes.find((i) => i.tipe === activeMenuKey) ?? null,
-    [FlowNodeTypes, activeMenuKey]
-  );
+  const activeMenuData = React.useMemo(() => FlowNodeTypes.find((i) => i.tipe === activeMenuKey) ?? null, [FlowNodeTypes, activeMenuKey]);
 
   const flowNodes = React.useMemo(() => flowNodesData ?? [], [flowNodesData]);
 
@@ -126,17 +120,14 @@ export default function FlowCanvas() {
         const nodeTypes = resTypes.data ?? [];
         const nodes = resNodes.data ?? [];
 
-        const typeMap = Object.fromEntries(
-          nodeTypes.map((t) => [t.id, t])
-        );
+        const typeMap = Object.fromEntries(nodeTypes.map((t) => [t.id, t]));
 
         loadFlow({
           nodes: mapFlowNodesToReactFlowNodes(nodes, typeMap),
           edges: mapFlowNodesToEdges(nodes, handleDeleteEdge)
         });
-
       } catch (err) {
-        if (err?.name === "CanceledError" || err?.code === "ERR_CANCELED") {
+        if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
           return;
         }
 
@@ -191,7 +182,7 @@ export default function FlowCanvas() {
         posisi: node.position
       });
     } catch (err) {
-      console.error("Failed update node position", err);
+      console.error('Failed update node position', err);
     }
   };
 
@@ -256,9 +247,7 @@ export default function FlowCanvas() {
   );
 
   if (isLoadingFlow) {
-    return (
-      <Spin />
-    );
+    return <Spin />;
   }
 
   return (
@@ -368,7 +357,6 @@ export default function FlowCanvas() {
                           <Tabs.TabPane tab="filter" key="filter">
                             <FilterNodeFormFields />
                           </Tabs.TabPane>
-
                         </>
                       )}
                       {activeMenuData.tipe === 'if' && (
@@ -382,11 +370,7 @@ export default function FlowCanvas() {
                         <>
                           <Tabs.TabPane tab="AI" key="ai">
                             <PromtFormFields />
-                            <Form.Item
-                              name="phone_ids"
-                              hidden
-                              initialValue={['']}
-                            >
+                            <Form.Item name="phone_ids" hidden initialValue={['']}>
                               <Input type="hidden" />
                             </Form.Item>
                           </Tabs.TabPane>

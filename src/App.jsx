@@ -60,12 +60,12 @@ function App() {
                 };
               })
             ),
-            { path: '/tenant/dashboard/broadcast/:id', element: <ManageBroadcast /> },
-            { path: '/tenant/dashboard/campaigns/create', element: <CreateCampaign /> },
-            { path: '/tenant/dashboard/inbox/:phoneId', element: <Inbox /> },
-            { path: '/tenant/dashboard/template_messages/:templateMessageId', element: <SubTemplates /> },
-            { path: '/tenant/dashboard/flows/:flowId', element: <FlowCanvas /> },
-            { path: '/tenant/dashboard/flows/:flowId/recipients', element: <FlowRecipients /> }
+            { path: '/dashboard/broadcast/:id', element: <ManageBroadcast /> },
+            { path: '/dashboard/campaigns/create', element: <CreateCampaign /> },
+            { path: '/dashboard/inbox/:phoneId', element: <Inbox /> },
+            { path: '/dashboard/template_messages/:templateMessageId', element: <SubTemplates /> },
+            { path: '/dashboard/flows/:flowId', element: <FlowCanvas /> },
+            { path: '/dashboard/flows/:flowId/recipients', element: <FlowRecipients /> }
           ]
         },
         {

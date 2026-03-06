@@ -192,7 +192,7 @@ const Flows = () => {
             variant="outlined"
             color="primary"
             onClick={() => {
-              navigate(`/tenant/dashboard/flows/${record.id}`);
+              navigate(`/dashboard/flows/${record.id}`);
             }}
           />
           <Button
@@ -201,7 +201,7 @@ const Flows = () => {
             variant="outlined"
             color="primary"
             onClick={() => {
-              navigate(`/tenant/dashboard/flows/${record.id}/recipients`);
+              navigate(`/dashboard/flows/${record.id}/recipients`);
             }}
           />
         </Space>
