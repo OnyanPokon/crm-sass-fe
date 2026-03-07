@@ -14,7 +14,7 @@ import { FlowNodes as FlowNodeModel } from '@/models';
 import PhoneNodeFormFields from '@/pages/dashboard/Flows/NodeFormFields/PhoneNodeFormFields';
 import FilterNodeFormFields from '@/pages/dashboard/Flows/NodeFormFields/FilterNodeFormFields';
 import ConditionsFormFields from '@/pages/dashboard/Flows/NodeFormFields/ConditionsFormFields';
-import PromptFormFields from '@/pages/dashboard/Flows/NodeFormFields/PromtFormFields';
+import KnowledgeNodeFormFields from '@/pages/dashboard/Flows/NodeFormFields/KnowledgeNodeFormFields';
 import RecipientTypeNodeFormFields from '@/pages/dashboard/Flows/NodeFormFields/RecipientTypeNodeFormFields';
 
 const NODE_META = {
@@ -257,7 +257,7 @@ export default function BaseNode({ data }) {
                           {data.nodeType === 'ai' && (
                             <>
                               <Tabs.TabPane tab="AI" key="ai">
-                                <PromptFormFields />
+                                <KnowledgeNodeFormFields />
                                 <Form.Item name="phone_ids" hidden initialValue={['']}>
                                   <Input type="hidden" />
                                 </Form.Item>

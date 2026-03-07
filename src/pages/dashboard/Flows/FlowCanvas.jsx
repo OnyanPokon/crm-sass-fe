@@ -20,6 +20,7 @@ import RecipientTypeNodeFormFields from './NodeFormFields/RecipientTypeNodeFormF
 import ConditionsFormFields from './NodeFormFields/ConditionsFormFields';
 import { useForm } from 'antd/es/form/Form';
 import PromtFormFields from './NodeFormFields/PromtFormFields';
+import KnowledgeNodeFormFields from './NodeFormFields/KnowledgeNodeFormFields';
 import RecipientTypeFormFields from './NodeFormFields/RecipientTypeFormFields';
 
 const nodeTypes = {
@@ -381,7 +382,7 @@ export default function FlowCanvas() {
                       {activeMenuData.tipe === 'ai' && (
                         <>
                           <Tabs.TabPane tab="AI" key="ai">
-                            <PromtFormFields />
+                            <KnowledgeNodeFormFields />
                             <Form.Item name="phone_ids" hidden initialValue={['']}>
                               <Input type="hidden" />
                             </Form.Item>

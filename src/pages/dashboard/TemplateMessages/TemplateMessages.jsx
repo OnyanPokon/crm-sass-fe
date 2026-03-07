@@ -1,5 +1,6 @@
 import { DataTable, DataTableHeader, PageExplanation } from '@/components';
 import Modul from '@/constants/Modul';
+import { InputType } from '@/constants';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { DatabaseOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { Button, Card, Skeleton, Space, Tooltip } from 'antd';
@@ -16,6 +17,7 @@ const TemplateMessages = () => {
   const storeTemplateMessage = useService(TemplateMessagesService.store);
   const updateTemplateMessage = useService(TemplateMessagesService.update);
   const deleteTemplateMessage = useService(TemplateMessagesService.delete);
+  const aiGenerateTemplateMessage = useService(TemplateMessagesService.aiGenerate);
   const [filterValues, setFilterValues] = React.useState({ search: '' });
   const pagination = usePagination({ totalData: getAllTemplateMessages.totalData });
 
@@ -97,10 +99,28 @@ const TemplateMessages = () => {
   ];
 
   const onCreate = () => {
+    const fields = [
+      ...templateMessageFormFields(),
+      {
+        label: 'Generate Prompt',
+        name: 'generate',
+        type: InputType.LONGTEXT
+      }
+    ];
     modal.create({
       title: `Tambah ${Modul.TEMPLATE_MESSAGE}`,
-      formFields: templateMessageFormFields(),
+      formFields: fields,
       onSubmit: async (values) => {
+        if (values.generate && values.generate.trim() !== '') {
+          const { message, isSuccess } = await aiGenerateTemplateMessage.execute({ text: values.generate, name: values.nama });
+          if (isSuccess) {
+            success('Berhasil', message);
+            fetchTemplateMessages({ page: pagination.page, perPage: pagination.perPage });
+          } else {
+            error('Gagal', message);
+          }
+          return isSuccess;
+        }
         const { message, isSuccess } = await storeTemplateMessage.execute({ ...values, konten: [] });
         if (isSuccess) {
           success('Berhasil', message);

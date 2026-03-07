@@ -13,3 +13,4 @@ export { default as Flows } from './Flows/FLows.jsx';
 export { default as FlowRecipients } from './Flows/FlowRecipients';
 export { default as Knowledges } from './Knowledges/Knowledges';
 export { default as RecipientMessages } from './Messages/RecipientMessages';
+export { default as Products } from './Products/Products';

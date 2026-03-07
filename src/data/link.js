@@ -37,6 +37,7 @@ export const dashboardLink = [
     icon: UserOutlined,
     children: [
       { path: '/dashboard/knowledges', label: 'Knowledges', element: Dashboard.Knowledges },
+      { path: '/dashboard/products', label: 'Products', element: Dashboard.Products },
       { path: '/dashboard/recipient_types', label: 'Recipient Types', element: Dashboard.RecipientTypes },
       { path: '/dashboard/recipients', label: 'Recipient', element: Dashboard.Recipients },
       { path: '/dashboard/statuses', label: 'Status', element: Dashboard.Statuses },

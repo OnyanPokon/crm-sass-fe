@@ -27,8 +27,16 @@ async function customFetch(endpoint, method, body, token, file, abortController)
   }
 
   for (const key in file) {
-    if (!file[key]) continue;
-    formData.append(key, file[key], file[key].name);
+    const value = file[key];
+    if (!value) continue;
+    if (Array.isArray(value)) {
+      value.forEach((f) => {
+        if (!f) return;
+        formData.append(key, f, f.name);
+      });
+    } else {
+      formData.append(key, value, value.name);
+    }
   }
 
   const options = {

@@ -11,3 +11,5 @@ export { default as FlowNodesService } from './FlowNodesService';
 export { default as FlowNodeTypesService } from './FlowNodeTypesService';
 export { default as FlowRecipientTypesService } from './FlowRecipientTypesService';
 export { default as FlowRecipientsService } from './FlowRecipientsService';
+export { default as KnowledgesService } from './KnowledgesService';
+export { default as ProductsService } from './ProductsService';

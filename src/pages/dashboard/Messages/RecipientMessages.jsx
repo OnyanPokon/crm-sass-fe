@@ -1,33 +1,72 @@
 import { DataTable, PageExplanation } from '@/components';
 import Modul from '@/constants/Modul';
-import { DeleteOutlined, EditOutlined, GroupOutlined, PlusOutlined, TableOutlined } from '@ant-design/icons';
-import { Avatar, Button, Card, Input, Popover, Radio, Space, Tooltip, Typography } from 'antd';
+import { DeleteOutlined, EditOutlined, GroupOutlined, ReloadOutlined, TableOutlined } from '@ant-design/icons';
+import { Avatar, Badge, Button, Card, Input, Popover, Radio, Skeleton, Space, Tag, Typography } from 'antd';
 import React from 'react';
+import { useParams } from 'react-router-dom';
+import { useService } from '@/hooks';
+import { MessagesService } from '@/services';
+import dateFormatter from '@/utils/dateFormatter';
 
 const RecipientMessages = () => {
   const [layout, setLayout] = React.useState('card');
+  const [query, setQuery] = React.useState('');
+  const { messageId } = useParams();
+  const { execute: fetchStatus, ...broadcastStatus } = useService(MessagesService.getBroadcastStatus);
+
+  React.useEffect(() => {
+    if (!messageId) return;
+    fetchStatus(messageId);
+  }, [fetchStatus, messageId]);
+
+  const recipients = React.useMemo(() => {
+    const data = broadcastStatus.data?.recipients ?? [];
+    if (!query) return data;
+    const q = query.toLowerCase();
+    return data.filter((r) => r.number?.toLowerCase().includes(q));
+  }, [broadcastStatus.data, query]);
 
   const column = [
     {
-      title: 'Nama',
-      dataIndex: 'nama',
-      sorter: (a, b) => a.nama.length - b.nama.length,
+      title: 'Phone Number',
+      dataIndex: 'number',
+      sorter: (a, b) => a.number.length - b.number.length,
       searchable: true
     },
     {
-      title: 'Number',
-      dataIndex: 'nomor',
-      sorter: (a, b) => a.nomor.length - b.nomor.length,
-      searchable: true
+      title: 'Processed',
+      dataIndex: 'processed',
+      searchable: false
     },
     {
-      title: 'Tipe Recipient',
-      dataIndex: ['id_tipe_recipient', 'nama'],
-      sorter: (a, b) => a.id_tipe_recipient.nama.length - b.id_tipe_recipient.nama.length,
-      searchable: true
+      title: 'Success',
+      dataIndex: 'success',
+      searchable: false
     },
     {
-      title: 'Aksi',
+      title: 'Failed',
+      dataIndex: 'failed',
+      searchable: false
+    },
+    {
+      title: 'Pending',
+      dataIndex: 'pending',
+      searchable: false
+    },
+    {
+      title: 'Status',
+      dataIndex: 'done',
+      searchable: false,
+      render: (value) => (value ? <Tag color="green">Done</Tag> : <Tag color="blue">Processing</Tag>)
+    },
+    {
+      title: 'Last Update',
+      dataIndex: 'lastAt',
+      searchable: false,
+      render: (value) => (value ? dateFormatter(value) : '-')
+    },
+    {
+      title: 'Action',
       render: () => (
         <Space size="small">
           <Button
@@ -53,21 +92,19 @@ const RecipientMessages = () => {
 
   return (
     <>
-      <PageExplanation title={Modul.RECIPIENT_MESSAGES} subTitle="Kelola kampanye pesan siaran dan promosikan informasi penting ke banyak penerima sekaligus." />
+      <PageExplanation title={Modul.RECIPIENT_MESSAGES} subTitle="View broadcast overview and recipients delivery status." />
       <Card
         title={
-          <div className="col-span-12 flex items-end">
+          <div className="col-span-12 flex flex-wrap items-end justify-between gap-2">
             <div className="inline-flex items-center gap-x-2">
               <Input.Search
                 allowClear
-                placeholder="Cari recipient"
-                // onSearch={(values) => {
-                //     setFilterValues({ ...filterValues, search: values });
-                // }}
+                placeholder="Search recipient by phone number"
+                onSearch={(v) => setQuery(v)}
+                onChange={(e) => {
+                  if (e.target.value === '') setQuery('');
+                }}
               />
-              <Button shape="round" icon={<PlusOutlined />} color="primary" variant="outlined">
-                Tambah
-              </Button>
               <Radio.Group value={layout} onChange={(e) => setLayout(e.target.value)} className="w-full">
                 <Radio.Button value="table">
                   <TableOutlined />
@@ -77,58 +114,111 @@ const RecipientMessages = () => {
                 </Radio.Button>
               </Radio.Group>
             </div>
+            <div className="inline-flex items-center gap-x-2">
+              <Button icon={<ReloadOutlined />} onClick={() => messageId && fetchStatus(messageId)} loading={broadcastStatus.isLoading}>
+                Refresh
+              </Button>
+            </div>
           </div>
         }
       >
+        <Skeleton active loading={broadcastStatus.isLoading}>
+          <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+            <Card>
+              <div className="flex flex-col">
+                <small className="text-gray-500">Total Targets</small>
+                <Typography.Title level={5} style={{ margin: 0 }}>
+                  {broadcastStatus.data?.totalTargets ?? 0}
+                </Typography.Title>
+              </div>
+            </Card>
+            <Card>
+              <div className="flex flex-col">
+                <small className="text-gray-500">Processed</small>
+                <Typography.Title level={5} style={{ margin: 0 }}>
+                  {broadcastStatus.data?.processed ?? 0}
+                </Typography.Title>
+              </div>
+            </Card>
+            <Card>
+              <div className="flex flex-col">
+                <small className="text-gray-500">Success</small>
+                <Typography.Title level={5} style={{ margin: 0 }}>
+                  {broadcastStatus.data?.success ?? 0}
+                </Typography.Title>
+              </div>
+            </Card>
+            <Card>
+              <div className="flex flex-col">
+                <small className="text-gray-500">Failed</small>
+                <Typography.Title level={5} style={{ margin: 0 }}>
+                  {broadcastStatus.data?.failed ?? 0}
+                </Typography.Title>
+              </div>
+            </Card>
+            <Card>
+              <div className="flex items-center justify-between">
+                <div className="flex flex-col">
+                  <small className="text-gray-500">Pending</small>
+                  <Typography.Title level={5} style={{ margin: 0 }}>
+                    {broadcastStatus.data?.pending ?? 0}
+                  </Typography.Title>
+                </div>
+                <Badge color={(broadcastStatus.data?.done && 'green') || 'blue'} text={broadcastStatus.data?.done ? 'Done' : 'Processing'} />
+              </div>
+            </Card>
+          </div>
+        </Skeleton>
+
         <div className="col-span-12 grid grid-cols-12 items-start gap-4">
-          {/* {getAllFlowRecipients.isLoading ? (
-                    <Skeleton active className="col-span-12" />
-                ) : (
-                    <> */}
           {layout === 'card' && (
             <>
-              {/* {flowRecipients.map((item, index) => ( */}
-              <Popover
-                placement="bottom"
-                // key={item.id}
-                content={
-                  <div className="inline-flex items-center gap-x-2">
-                    <Tooltip title="Hapus">
-                      <Button icon={<DeleteOutlined />} size="small" variant="outlined" color="danger" shape="round" />
-                    </Tooltip>
-                    <Tooltip title="Edit">
-                      <Button icon={<EditOutlined />} size="small" variant="outlined" color="primary" shape="round" />
-                    </Tooltip>
-                  </div>
-                }
-              >
-                <Card className="col-span-3" hoverable>
-                  <div className="inline-flex items-center gap-x-4">
-                    <Avatar size="large" src={`https://api.dicebear.com/7.x/miniavs/svg?seed=1`} />
-                    <div className="flex flex-col">
-                      <Typography.Title level={5} style={{ margin: 0 }}>
-                        Andrian Saleh
-                      </Typography.Title>
-                      <small>08123456789</small>
+              {recipients.map((item) => (
+                <Popover
+                  placement="bottom"
+                  key={item.recipientId}
+                  content={
+                    <div className="inline-flex items-center gap-x-2">
+                      <Tag color={item.done ? 'green' : 'blue'}>{item.done ? 'Done' : 'Processing'}</Tag>
+                      <Tag color="default">Processed: {item.processed}</Tag>
+                      <Tag color="success">Success: {item.success}</Tag>
+                      <Tag color="error">Failed: {item.failed}</Tag>
+                      <Tag color="warning">Pending: {item.pending}</Tag>
                     </div>
+                  }
+                >
+                  <Card className="col-span-12 md:col-span-4 lg:col-span-3" hoverable>
+                    <div className="inline-flex w-full items-center justify-between gap-x-4">
+                      <div className="inline-flex items-center gap-x-4">
+                        <Avatar size="large" src={`https://api.dicebear.com/7.x/miniavs/svg?seed=${item.recipientId}`} />
+                        <div className="flex flex-col">
+                          <Typography.Title level={5} style={{ margin: 0 }}>
+                            {item.number}
+                          </Typography.Title>
+                          <small className="text-gray-500">{item.lastAt ? dateFormatter(item.lastAt) : '-'}</small>
+                        </div>
+                      </div>
+                      <Tag color={item.done ? 'green' : 'blue'}>{item.done ? 'Done' : 'Processing'}</Tag>
+                    </div>
+                  </Card>
+                </Popover>
+              ))}
+
+              {(!broadcastStatus.data || recipients.length === 0) && !broadcastStatus.isLoading && (
+                <Card className="col-span-12">
+                  <div className="flex items-center justify-center py-8">
+                    <small className="text-gray-500">No recipients to display</small>
                   </div>
                 </Card>
-              </Popover>
-              {/* ))} */}
-
-              {/* <div className="col-span-12">
-                            <Pagination current={pagination.page} total={pagination.totalData} onChange={pagination.onChange} pageSize={pagination.perPage} />
-                        </div> */}
+              )}
             </>
           )}
 
           {layout === 'table' && (
             <div className="col-span-12">
-              <DataTable data={[]} columns={column} />
+              <DataTable data={recipients} columns={column} loading={broadcastStatus.isLoading} />
             </div>
           )}
-          {/* </>
-                )} */}
         </div>
       </Card>
     </>

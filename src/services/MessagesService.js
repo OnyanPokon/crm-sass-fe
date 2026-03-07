@@ -47,6 +47,36 @@ export default class MessagesService {
   }
 
   /**
+   * @param {string} id
+   * @returns {Promise<{
+   *  code: HTTPStatusCode;
+   *  status: boolean;
+   *  message: string;
+   *  data?: {
+   *    totalTargets: number;
+   *    processed: number;
+   *    success: number;
+   *    failed: number;
+   *    pending: number;
+   *    done: boolean;
+   *    recipients: Array<{
+   *      recipientId: string;
+   *      number: string;
+   *      processed: number;
+   *      success: number;
+   *      failed: number;
+   *      pending: number;
+   *      done: boolean;
+   *      lastAt: string;
+   *    }>;
+   *  };
+   * }>}
+   */
+  static async getBroadcastStatus(id) {
+    return await api.get(`/message/${id}/broadcast/status`);
+  }
+
+  /**
    * @param {Messages} data
    * @param {string} token
    * @returns {Promise<{

@@ -15,7 +15,7 @@ export default function ReadModal({ title, isModalOpen, close, data, type = Read
 
     [ReadModalType.LIST]: <List bordered dataSource={data} renderItem={(item) => <List.Item>{item}</List.Item>} />,
 
-    [ReadModalType.TABLE]: <Table columns={columns} dataSource={data} loading={isLoading} />,
+    [ReadModalType.TABLE]: <Table columns={columns} dataSource={data} loading={isLoading} scroll={{ x: 'max-content' }} />,
 
     [ReadModalType.DESCRIPTION]: <Descriptions bordered column={1} items={data ?? []} layout="horizontal" />
   };

@@ -88,4 +88,8 @@ export default class TemplateMessagesService {
   static async deleteBatch(ids, token) {
     return await api.delete(`/template-message/multi-delete/?id=${ids.join(',')}`, { token });
   }
+
+  static async aiGenerate({ text, name }) {
+    return await api.post('/template-message/ai/generate', { body: { text, name } });
+  }
 }
