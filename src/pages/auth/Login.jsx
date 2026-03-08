@@ -1,6 +1,6 @@
 import { useAuth, useNotification } from '@/hooks';
 import { EyeInvisibleOutlined, EyeOutlined, LockOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Card, Form, Input } from 'antd';
+import { Button, Card, Form, Image, Input } from 'antd';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -25,8 +25,9 @@ const Login = () => {
     <Card className="w-full max-w-md px-4">
       <div className="mb-5 mt-4 flex w-full flex-col items-center justify-center gap-y-2">
         <div className="mb-4 flex flex-col items-center justify-center gap-y-2 text-center">
-          <h1 className="text-xl font-semibold">Selamat Datang!</h1>
-          <p className="max-w-xs text-xs">Sistem Informasi berbasis website untuk memenuhi kebutuhan pengelolaan manajemen</p>
+          <Image src="/image_asset/google_logo.png" width={40} preview={false} />
+
+          <h1 className="text-xl font-semibold">Company Name</h1>
         </div>
       </div>
       <Form name="login" layout="vertical" initialValues={{ remember: true }} onFinish={onFinish}>

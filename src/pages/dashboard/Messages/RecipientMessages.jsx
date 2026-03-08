@@ -1,14 +1,15 @@
 import { DataTable, PageExplanation } from '@/components';
 import Modul from '@/constants/Modul';
-import { DeleteOutlined, EditOutlined, GroupOutlined, ReloadOutlined, TableOutlined } from '@ant-design/icons';
-import { Avatar, Badge, Button, Card, Input, Popover, Radio, Skeleton, Space, Tag, Typography } from 'antd';
+import { GroupOutlined, InfoOutlined, ReloadOutlined, TableOutlined } from '@ant-design/icons';
+import { Avatar, Button, Card, Input, Radio, Space, Tag, Typography } from 'antd';
 import React from 'react';
 import { useParams } from 'react-router-dom';
-import { useService } from '@/hooks';
+import { useCrudModal, useService } from '@/hooks';
 import { MessagesService } from '@/services';
 import dateFormatter from '@/utils/dateFormatter';
 
 const RecipientMessages = () => {
+  const modal = useCrudModal();
   const [layout, setLayout] = React.useState('card');
   const [query, setQuery] = React.useState('');
   const { messageId } = useParams();
@@ -25,6 +26,38 @@ const RecipientMessages = () => {
     const q = query.toLowerCase();
     return data.filter((r) => r.number?.toLowerCase().includes(q));
   }, [broadcastStatus.data, query]);
+
+  const readModalDetail = (record) => {
+    modal.show.description({
+      title: 'Recipient Details',
+      data: [
+        {
+          label: 'Phone Number',
+          children: record.number
+        },
+        {
+          label: 'Processed Message',
+          children: record.processed
+        },
+        {
+          label: 'Success Message',
+          children: record.success
+        },
+        {
+          label: 'Failed Message',
+          children: record.failed
+        },
+        {
+          label: 'Pending Message',
+          children: record.pending
+        },
+        {
+          label: 'Status',
+          children: record.done ? 'Done' : 'Processing'
+        }
+      ]
+    });
+  };
 
   const column = [
     {
@@ -67,23 +100,16 @@ const RecipientMessages = () => {
     },
     {
       title: 'Action',
-      render: () => (
+      render: (_, record) => (
         <Space size="small">
           <Button
-            icon={<EditOutlined />}
+            icon={<InfoOutlined />}
             variant="outlined"
             color="primary"
-            // onClick={() => {
-            //     handleUpdate(record);
-            // }}
-          />
-          <Button
-            icon={<DeleteOutlined />}
-            variant="outlined"
-            color="danger"
-            // onClick={() => {
-            //     handleDelete(record);
-            // }}
+            shape="circle"
+            onClick={() => {
+              readModalDetail(record);
+            }}
           />
         </Space>
       )
@@ -92,7 +118,36 @@ const RecipientMessages = () => {
 
   return (
     <>
-      <PageExplanation title={Modul.RECIPIENT_MESSAGES} subTitle="View broadcast overview and recipients delivery status." />
+      <PageExplanation
+        title={Modul.RECIPIENT_MESSAGES}
+        subTitle="View broadcast overview and recipients delivery status."
+        pageSummaryData={[
+          {
+            label: 'Total Targets',
+            value: broadcastStatus.data?.totalTargets ?? 0
+          },
+          {
+            label: 'Processed',
+            value: broadcastStatus.data?.processed ?? 0
+          },
+          {
+            label: 'Success',
+            value: broadcastStatus.data?.success ?? 0
+          },
+          {
+            label: 'Failed',
+            value: broadcastStatus.data?.failed ?? 0
+          },
+          {
+            label: 'Pending',
+            value: broadcastStatus.data?.pending ?? 0
+          },
+          {
+            label: 'Status',
+            value: broadcastStatus.data?.done ? 'Done' : 'Processing'
+          }
+        ]}
+      />
       <Card
         title={
           <div className="col-span-12 flex flex-wrap items-end justify-between gap-2">
@@ -122,86 +177,26 @@ const RecipientMessages = () => {
           </div>
         }
       >
-        <Skeleton active loading={broadcastStatus.isLoading}>
-          <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
-            <Card>
-              <div className="flex flex-col">
-                <small className="text-gray-500">Total Targets</small>
-                <Typography.Title level={5} style={{ margin: 0 }}>
-                  {broadcastStatus.data?.totalTargets ?? 0}
-                </Typography.Title>
-              </div>
-            </Card>
-            <Card>
-              <div className="flex flex-col">
-                <small className="text-gray-500">Processed</small>
-                <Typography.Title level={5} style={{ margin: 0 }}>
-                  {broadcastStatus.data?.processed ?? 0}
-                </Typography.Title>
-              </div>
-            </Card>
-            <Card>
-              <div className="flex flex-col">
-                <small className="text-gray-500">Success</small>
-                <Typography.Title level={5} style={{ margin: 0 }}>
-                  {broadcastStatus.data?.success ?? 0}
-                </Typography.Title>
-              </div>
-            </Card>
-            <Card>
-              <div className="flex flex-col">
-                <small className="text-gray-500">Failed</small>
-                <Typography.Title level={5} style={{ margin: 0 }}>
-                  {broadcastStatus.data?.failed ?? 0}
-                </Typography.Title>
-              </div>
-            </Card>
-            <Card>
-              <div className="flex items-center justify-between">
-                <div className="flex flex-col">
-                  <small className="text-gray-500">Pending</small>
-                  <Typography.Title level={5} style={{ margin: 0 }}>
-                    {broadcastStatus.data?.pending ?? 0}
-                  </Typography.Title>
-                </div>
-                <Badge color={(broadcastStatus.data?.done && 'green') || 'blue'} text={broadcastStatus.data?.done ? 'Done' : 'Processing'} />
-              </div>
-            </Card>
-          </div>
-        </Skeleton>
-
         <div className="col-span-12 grid grid-cols-12 items-start gap-4">
           {layout === 'card' && (
             <>
               {recipients.map((item) => (
-                <Popover
-                  placement="bottom"
-                  key={item.recipientId}
-                  content={
-                    <div className="inline-flex items-center gap-x-2">
-                      <Tag color={item.done ? 'green' : 'blue'}>{item.done ? 'Done' : 'Processing'}</Tag>
-                      <Tag color="default">Processed: {item.processed}</Tag>
-                      <Tag color="success">Success: {item.success}</Tag>
-                      <Tag color="error">Failed: {item.failed}</Tag>
-                      <Tag color="warning">Pending: {item.pending}</Tag>
-                    </div>
-                  }
-                >
-                  <Card className="col-span-12 md:col-span-4 lg:col-span-3" hoverable>
-                    <div className="inline-flex w-full items-center justify-between gap-x-4">
-                      <div className="inline-flex items-center gap-x-4">
-                        <Avatar size="large" src={`https://api.dicebear.com/7.x/miniavs/svg?seed=${item.recipientId}`} />
-                        <div className="flex flex-col">
-                          <Typography.Title level={5} style={{ margin: 0 }}>
-                            {item.number}
-                          </Typography.Title>
-                          <small className="text-gray-500">{item.lastAt ? dateFormatter(item.lastAt) : '-'}</small>
-                        </div>
+                <Card key={item.id} className="col-span-12 md:col-span-4 lg:col-span-3" hoverable onClick={() => readModalDetail(item)}>
+                  <div className="inline-flex w-full items-center justify-between gap-x-4">
+                    <div className="inline-flex items-center gap-x-4">
+                      <Avatar size="large" src={`https://api.dicebear.com/7.x/miniavs/svg?seed=${item.recipientId}`} />
+                      <div className="flex flex-col gap-y-2">
+                        <Tag className="w-fit" color={item.done ? 'green' : 'blue'}>
+                          {item.done ? 'Done' : 'Processing'}
+                        </Tag>
+                        <Typography.Title level={5} style={{ margin: 0 }}>
+                          {item.number}
+                        </Typography.Title>
+                        <small className="text-gray-500">{item.lastAt ? dateFormatter(item.lastAt) : '-'}</small>
                       </div>
-                      <Tag color={item.done ? 'green' : 'blue'}>{item.done ? 'Done' : 'Processing'}</Tag>
                     </div>
-                  </Card>
-                </Popover>
+                  </div>
+                </Card>
               ))}
 
               {(!broadcastStatus.data || recipients.length === 0) && !broadcastStatus.isLoading && (

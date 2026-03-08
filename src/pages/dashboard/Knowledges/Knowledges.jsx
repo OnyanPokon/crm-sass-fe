@@ -1,11 +1,11 @@
 import { DataTable, DataTableHeader, PageExplanation } from '@/components';
 import Modul from '@/constants/Modul';
-import { Card, Space, Button } from 'antd';
+import { Card, Space, Button, List } from 'antd';
 import { RecipientTypes as RecipientTypeModel } from '@/models';
 import { InputType } from '@/constants';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { KnowledgesService } from '@/services';
-import { DeleteOutlined, EditOutlined, PaperClipOutlined, UploadOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined, FileOutlined, PaperClipOutlined, UploadOutlined } from '@ant-design/icons';
 import React from 'react';
 
 const RecipientTypes = () => {
@@ -134,6 +134,7 @@ const RecipientTypes = () => {
             shape="circle"
             variant="outlined"
             color="primary"
+            loading={getAllKnowledges.isLoading}
             onClick={async () => {
               const { data, isSuccess, message } = await getFilesKnowledge.execute(record.id);
               if (!isSuccess) {
@@ -141,56 +142,42 @@ const RecipientTypes = () => {
                 return;
               }
               const files = data ?? [];
-              const columns = [
-                { title: 'ID', dataIndex: 'id' },
-                { title: 'Name', dataIndex: 'name', render: (value, rec) => value || rec.filename || rec.originalName || rec.path || '-' },
-                {
-                  title: 'Aksi',
-                  render: (_, rec) => (
-                    <Button
-                      icon={<DeleteOutlined />}
-                      danger
-                      variant="outlined"
-                      onClick={async () => {
-                        const { message, isSuccess } = await deleteKnowledgeFile.execute(rec.id);
-                        if (isSuccess) {
-                          success('Berhasil', message);
-                          const { data: newFiles } = await getFilesKnowledge.execute(record.id);
-                          const newColumns = [
-                            { title: 'ID', dataIndex: 'id' },
-                            { title: 'Name', dataIndex: 'name', render: (value, rec) => value || rec.filename || rec.originalName || rec.path || '-' },
-                            {
-                              title: 'Aksi',
-                              render: (_, rec) => (
-                                <Button
-                                  icon={<DeleteOutlined />}
-                                  danger
-                                  variant="outlined"
-                                  onClick={async () => {
-                                    const { message, isSuccess } = await deleteKnowledgeFile.execute(rec.id);
-                                    if (isSuccess) {
-                                      success('Berhasil', message);
-                                      modal.close();
-                                      fetchKnowledges({ page: pagination.page, perPage: pagination.perPage });
-                                    } else {
-                                      error('Gagal', message);
-                                    }
-                                  }}
-                                />
-                              )
-                            }
-                          ];
-                          modal.show.table({ title: `Files - ${record.title}`, data: newFiles ?? [], columns: newColumns });
-                          fetchKnowledges({ page: pagination.page, perPage: pagination.perPage });
-                        } else {
-                          error('Gagal', message);
-                        }
-                      }}
+              modal.show.paragraph({
+                data: {
+                  title: {
+                    text: `Files - ${record.title}`,
+                    level: 5
+                  },
+                  content: (
+                    <List
+                      itemLayout="horizontal"
+                      dataSource={files}
+                      renderItem={(item) => (
+                        <List.Item
+                          actions={[
+                            <Button
+                              key="delete-file"
+                              icon={<DeleteOutlined />}
+                              onClick={async () => {
+                                const { message, isSuccess } = await deleteKnowledgeFile.execute(item.id);
+                                if (isSuccess) {
+                                  success('Berhasil', message);
+                                  await getFilesKnowledge.execute(record.id);
+                                } else {
+                                  error('Gagal', message);
+                                }
+                                return isSuccess;
+                              }}
+                            />
+                          ]}
+                        >
+                          <List.Item.Meta avatar={<FileOutlined />} title={item.filename || item.originalName || item.path || '-'} />
+                        </List.Item>
+                      )}
                     />
                   )
                 }
-              ];
-              modal.show.table({ title: `Files - ${record.title}`, data: files, columns });
+              });
             }}
           />
         </Space>

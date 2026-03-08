@@ -4,7 +4,7 @@ import { Breadcrumb, Card, Typography } from 'antd';
 import PropTypes from 'prop-types';
 import { Link, useLocation } from 'react-router-dom';
 
-const PageExplanation = ({ title, subTitle }) => {
+const PageExplanation = ({ title, subTitle, pageSummaryData }) => {
   const location = useLocation();
   const breadcrumbItems = getBreadcrumbItems(dashboardLink, location.pathname);
   return (
@@ -28,13 +28,30 @@ const PageExplanation = ({ title, subTitle }) => {
           }))}
         />
       </div>
+      {pageSummaryData && (
+        <>
+          <div className="mt-4 flex items-center gap-4">
+            {pageSummaryData.map((item) => (
+              <Card key={item.key} className="w-full">
+                <div className="flex w-full flex-col gap-y-2">
+                  <small className="text-gray-500">{item?.label}</small>
+                  <Typography.Title level={5} style={{ margin: 0 }}>
+                    {item?.value}
+                  </Typography.Title>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
     </Card>
   );
 };
 
 PageExplanation.propTypes = {
   title: PropTypes.string.isRequired,
-  subTitle: PropTypes.string
+  subTitle: PropTypes.string,
+  pageSummaryData: PropTypes.array
 };
 
 export default PageExplanation;
