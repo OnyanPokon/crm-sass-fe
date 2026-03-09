@@ -64,12 +64,12 @@ const DashboardSider = ({ collapsed, onCloseMenu }) => {
     <Sider theme="light" className="p-4" width={230} collapsed={collapsed}>
       <Link to="/">
         <div className="flex items-center gap-x-2">
-          {collapsed && <Image src="/image_asset/google_logo.png" width={40} preview={false} />}
+          {/* {collapsed && <Image src="/image_asset/google_logo.png" width={40} preview={false} />} */}
           {!collapsed && (
             <>
-              <Image src="/image_asset/google_logo.png" width={40} preview={false} />
+              {/* <Image src="/image_asset/google_logo.png" width={40} preview={false} /> */}
               <Typography.Title level={5} style={{ margin: 0 }}>
-                Company Name
+                {user?.company?.[user.company.length - 1]?.name || 'Company Name'}
               </Typography.Title>
             </>
           )}

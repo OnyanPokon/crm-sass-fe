@@ -1,4 +1,3 @@
-import { User } from '@/models';
 import api from '@/utils/api';
 
 export default class AuthService {
@@ -14,12 +13,9 @@ export default class AuthService {
    * }>} - A promise that resolves to an object containing the HTTP status code, status, message, and authentication token.
    */
   static async login(email, password) {
-    const response = await api.post('/auth/login', { body: { email, password } });
+    const response = await api.oauth.post('/api/auth/login', { body: { email, password } });
     if (!response.data) return response;
-    return {
-      ...response,
-      data: response.data.token
-    };
+    return { ...response, data: response.data.accessToken };
   }
 
   /**
@@ -32,9 +28,9 @@ export default class AuthService {
    * }>}
    */
   static async me(token) {
-    const response = await api.get('/auth/me', { token });
+    const response = await api.oauth.get('/api/auth/verify', { token });
     if (!response.data) return response;
-    return { ...response, data: User.fromApiData(response.data, token) };
+    return { ...response, data: response.data };
   }
 
   static async logout() {

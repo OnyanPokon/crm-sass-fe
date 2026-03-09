@@ -1,12 +1,15 @@
 import { useAuth, useNotification } from '@/hooks';
 import { EyeInvisibleOutlined, EyeOutlined, LockOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Card, Form, Image, Input } from 'antd';
+import { Button, Card, Form, Input } from 'antd';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 const Login = () => {
   const { login, isLoading } = useAuth();
   const { error } = useNotification();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get('redirect') || '/dashboard';
   const [passwordVisible, setPasswordVisible] = useState(false);
 
   /**
@@ -19,15 +22,17 @@ const Login = () => {
   const onFinish = async (values) => {
     const { isSuccess, message } = await login(values.email, values.password);
     if (!isSuccess) return error('Gagal', message);
+    if (redirect && !redirect.includes('/auth')) navigate(redirect);
+    else navigate('/dashboard');
   };
 
   return (
     <Card className="w-full max-w-md px-4">
       <div className="mb-5 mt-4 flex w-full flex-col items-center justify-center gap-y-2">
         <div className="mb-4 flex flex-col items-center justify-center gap-y-2 text-center">
-          <Image src="/image_asset/google_logo.png" width={40} preview={false} />
+          {/* <Image src="/image_asset/google_logo.png" width={40} preview={false} /> */}
 
-          <h1 className="text-xl font-semibold">Company Name</h1>
+          <h1 className="text-xl font-semibold">Login</h1>
         </div>
       </div>
       <Form name="login" layout="vertical" initialValues={{ remember: true }} onFinish={onFinish}>
