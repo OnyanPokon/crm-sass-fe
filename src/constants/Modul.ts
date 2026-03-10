@@ -15,7 +15,7 @@ enum Modul {
   STATUS = 'Status',
   MESSAGE = 'Pesan',
   TEMPLATE_MESSAGE = 'Template Message',
-  SUB_TEMPLATE = 'Sub Template Message',
+  SUB_TEMPLATE = 'Item Template Message',
   PHONE = 'Phone',
   PRODUCTS = 'Products'
 }

@@ -8,6 +8,7 @@ export { default as RecipientTypes } from './Recipients/RecipientTypes';
 export { default as Statuses } from './Statuses/Statuses';
 export { default as TemplateMessages } from './TemplateMessages/TemplateMessages';
 export { default as SubTemplates } from './TemplateMessages/SubTemplates';
+export { default as TemplateMessageItems } from './TemplateMessages/TemplateMessageItems';
 export { default as Messages } from './Messages/Messages';
 export { default as Flows } from './Flows/FLows.jsx';
 export { default as FlowRecipients } from './Flows/FlowRecipients';

@@ -9,7 +9,6 @@ export interface IncomingApiData {
 
 export interface OutgoingApiData {
   name: string;
-  slug: string;
   desc: string;
 }
 
@@ -34,7 +33,6 @@ export default class RecipientTypes extends Model {
     if (Array.isArray(recipientTypes)) return recipientTypes.map((object) => this.toApiData(object)) as ReturnType<T, RecipientTypes, OutgoingApiData>;
     const apiData: OutgoingApiData = {
       name: recipientTypes.nama,
-      slug: recipientTypes.slug,
       desc: recipientTypes.deskripsi
     };
 

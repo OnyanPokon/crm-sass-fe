@@ -8,7 +8,7 @@ const useTextModal = () => {
   const storeText = useService(SubTemplatesService.storeText);
   const modal = useCrudModal();
 
-  const open = ({ fetchAllSubTemplate, templateMessageId }) => {
+  const open = ({ callbacks = [], templateMessageItemId }) => {
     modal.create({
       title: `Tambah ${Modul.SUB_TEMPLATE} Tipe Text`,
       formFields: [
@@ -20,11 +20,19 @@ const useTextModal = () => {
         }
       ],
       onSubmit: async (values) => {
-        const { message, isSuccess } = await storeText.execute({ ...values, templateMessageId });
+        const { message, isSuccess } = await storeText.execute({
+          ...values,
+          templateMessageItemId: templateMessageItemId
+        });
 
         if (isSuccess) {
           success('Berhasil', message);
-          fetchAllSubTemplate({ templateMessageId });
+
+          callbacks.forEach((cb) => {
+            if (typeof cb === 'function') {
+              cb();
+            }
+          });
         } else {
           error('Gagal', message);
         }

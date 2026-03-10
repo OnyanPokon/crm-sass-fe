@@ -1,4 +1,4 @@
-import { DataTable, DataTableHeader, PageExplanation } from '@/components';
+import { DataTable, DataTableHeader, PageExplanation, PageSkeleton } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { CheckCircleFilled, DeleteOutlined, EditOutlined } from '@ant-design/icons';
@@ -6,13 +6,14 @@ import { Button, Card, List, Skeleton, Space } from 'antd';
 import React from 'react';
 import { toSlug } from '@/utils/toSlug';
 import { RecipientsService, RecipientTypesService } from '@/services';
-import { recipientsFormFields } from './FormFields';
+import { recipientsFormFields, recipientTypesFormFields } from './FormFields';
 
 const Recipients = () => {
   const modal = useCrudModal();
   const { success, error } = useNotification();
   const { execute, ...getAllRecipients } = useService(RecipientsService.getAll);
   const { execute: fetchRecipientTypes, ...getAllRecipientTypes } = useService(RecipientTypesService.getAll);
+  const storeRecipientTypes = useService(RecipientTypesService.store);
   const storeRecipient = useService(RecipientsService.store);
   const updateRecipient = useService(RecipientsService.update);
   const deleteRecipient = useService(RecipientsService.delete);
@@ -124,7 +125,28 @@ const Recipients = () => {
     });
   };
 
+  const onCreateReciepentType = () => {
+    modal.create({
+      title: `Tambah ${Modul.RECIPIENTTYPES}`,
+      formFields: recipientTypesFormFields(),
+      onSubmit: async (values) => {
+        const { message, isSuccess } = await storeRecipientTypes.execute({ ...values });
+        if (isSuccess) {
+          success('Berhasil', message);
+          fetchRecipientTypes({ page: pagination.page, perPage: pagination.perPage });
+        } else {
+          error('Gagal', message);
+        }
+        return isSuccess;
+      }
+    });
+  };
+
   const onImport = () => {};
+
+  if (getAllRecipients.isLoading) {
+    return <PageSkeleton />;
+  }
 
   return (
     <>
@@ -137,7 +159,7 @@ const Recipients = () => {
             </div>
           </Skeleton>
         </Card>
-        <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTTYPES} />} className="col-span-4 h-fit w-full">
+        <Card title={<DataTableHeader onStore={onCreateReciepentType} modul={Modul.RECIPIENTTYPES} />} className="col-span-4 h-fit w-full">
           <Skeleton loading={getAllRecipientTypes.isLoading}>
             <div className="w-full max-w-full overflow-x-auto">
               <List

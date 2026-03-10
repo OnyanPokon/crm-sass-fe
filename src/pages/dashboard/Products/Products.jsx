@@ -1,4 +1,4 @@
-import { DataTable, DataTableHeader, PageExplanation } from '@/components';
+import { DataTable, DataTableHeader, PageExplanation, PageSkeleton } from '@/components';
 import Modul from '@/constants/Modul';
 import { InputType } from '@/constants';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
@@ -199,6 +199,10 @@ const Products = () => {
   };
 
   const onImport = () => {};
+
+  if (getAllProducts.isLoading) {
+    return <PageSkeleton />;
+  }
 
   return (
     <>

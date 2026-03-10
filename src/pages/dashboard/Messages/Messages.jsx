@@ -1,4 +1,4 @@
-import { DataTable, DataTableHeader, PageExplanation } from '@/components';
+import { DataTable, DataTableHeader, PageExplanation, PageSkeleton } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { ClockCircleOutlined, DeleteOutlined, ExclamationOutlined, ScheduleOutlined, ThunderboltOutlined } from '@ant-design/icons';
@@ -208,6 +208,10 @@ const Messages = () => {
       )
     }
   ];
+
+  if (getAllMessages.isLoading) {
+    return <PageSkeleton />;
+  }
 
   return (
     <>
