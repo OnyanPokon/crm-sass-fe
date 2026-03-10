@@ -35,6 +35,8 @@ export default function AuthProvider({ children }) {
   const [token, setToken] = useLocalStorage('token', '');
   const [user, setUser] = useState(null);
 
+  console.log(token);
+
   env.dev(() => {
     window.token = token;
     window.user = user;

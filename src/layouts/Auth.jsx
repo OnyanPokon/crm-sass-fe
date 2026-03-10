@@ -8,6 +8,8 @@ const Auth = () => {
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get('redirect') || '/dashboard';
 
+  console.log(token);
+
   useEffect(() => {
     if (!token) return;
 

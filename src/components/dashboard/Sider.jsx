@@ -68,9 +68,18 @@ const DashboardSider = ({ collapsed, onCloseMenu }) => {
           {!collapsed && (
             <>
               {/* <Image src="/image_asset/google_logo.png" width={40} preview={false} /> */}
-              <Typography.Title level={5} style={{ margin: 0 }}>
-                {user?.company?.[user.company.length - 1]?.name || 'Company Name'}
-              </Typography.Title>
+              <div
+                className="w-full rounded-md p-4"
+                style={{
+                  backgroundImage: "url('/image_asset/card_bg.png')",
+                  backgroundPosition: 'center',
+                  backgroundSize: 'cover'
+                }}
+              >
+                <Typography.Title level={5} style={{ margin: 0, color: '#fff' }}>
+                  {user?.company?.[user.company.length - 1]?.name || 'Company Name'}
+                </Typography.Title>
+              </div>
             </>
           )}
         </div>
