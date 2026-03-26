@@ -6,7 +6,7 @@ export { default as Recipients } from './Recipients';
 export { default as Statuses } from './Statuses';
 export { default as TemplateMessages } from './TemplateMessages';
 export { default as TemplateMessageItems } from './TemplateMessageItems';
-export { default as Messages } from './Messages';
+export { default as Broadcasts } from './Broadcasts';
 export { default as Flows } from './Flows';
 export { default as FlowNodes } from './FlowNodes';
 export { default as FlowNodeTypes } from './FlowNodeTypes';

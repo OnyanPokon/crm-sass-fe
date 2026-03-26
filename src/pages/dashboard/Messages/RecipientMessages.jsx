@@ -5,7 +5,7 @@ import { Avatar, Button, Card, Input, Radio, Space, Tag, Typography } from 'antd
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { useCrudModal, useService } from '@/hooks';
-import { MessagesService } from '@/services';
+import { BroadcastsService } from '@/services';
 import dateFormatter from '@/utils/dateFormatter';
 
 const RecipientMessages = () => {
@@ -13,7 +13,7 @@ const RecipientMessages = () => {
   const [layout, setLayout] = React.useState('card');
   const [query, setQuery] = React.useState('');
   const { messageId } = useParams();
-  const { execute: fetchStatus, ...broadcastStatus } = useService(MessagesService.getBroadcastStatus);
+  const { execute: fetchStatus, ...broadcastStatus } = useService(BroadcastsService.getBroadcastStatus);
 
   React.useEffect(() => {
     if (!messageId) return;

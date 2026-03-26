@@ -1,6 +1,6 @@
 import React from 'react';
 import { useChatStore } from '@/store/chat.store';
-import { MessagesService } from '@/services';
+import { BroadcastsService } from '@/services';
 
 // eslint-disable-next-line react/prop-types
 export default function WebSocketProvider({ children }) {
@@ -56,7 +56,7 @@ export default function WebSocketProvider({ children }) {
           useChatStore.getState().setMessageSeen(msg.id);
 
           // BE call
-          MessagesService.seenText(msg, remoteJid);
+          BroadcastsService.seenText(msg, remoteJid);
         }
       }
 

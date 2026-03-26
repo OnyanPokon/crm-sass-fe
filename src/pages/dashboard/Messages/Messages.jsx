@@ -7,25 +7,30 @@ import React from 'react';
 import { InputType } from '@/constants';
 import dayjs from 'dayjs';
 import dateFormatter from '@/utils/dateFormatter';
-import { MessagesService, PhonesService, RecipientsService, RecipientTypesService, TemplateMessagesService } from '@/services';
+import { BroadcastsService, PhonesService, RecipientTypesService, TemplateMessagesService } from '@/services';
 import { messageFormFields } from './FormFields';
 import { useNavigate } from 'react-router-dom';
+
+const typeMap = {
+  instant: 'INSTANT',
+  terjadwal: 'SCHEDULED',
+  rentang: 'RECURRING'
+};
 
 const Messages = () => {
   const naivgate = useNavigate();
   const modal = useCrudModal();
   const { success, error } = useNotification();
-  const { execute, ...getAllMessages } = useService(MessagesService.getAll);
+  const { execute, ...getAllBroadcasts } = useService(BroadcastsService.getAll);
   const { execute: fetchTemplateMessages, ...getAllTemplateMessages } = useService(TemplateMessagesService.getAll);
   const { execute: fetchRecipientTypes, ...getAllRecipientTypes } = useService(RecipientTypesService.getAll);
-  const { execute: fetchRecipients, ...getAllRecipients } = useService(RecipientsService.getAll);
   const { execute: fetchPhones, ...getAllPhones } = useService(PhonesService.getAll);
-  const deleteMessage = useService(MessagesService.delete);
-  const storeMessage = useService(MessagesService.store);
+  const deleteMessage = useService(BroadcastsService.delete);
+  const storeMessage = useService(BroadcastsService.store);
   const [filterValues, setFilterValues] = React.useState({ search: '' });
-  const pagination = usePagination({ totalData: getAllMessages.totalData });
+  const pagination = usePagination({ totalData: getAllBroadcasts.totalData });
 
-  const fetchMessages = React.useCallback(() => {
+  const fetchBroadcasts = React.useCallback(() => {
     execute({
       page: pagination.page,
       perPage: pagination.perPage,
@@ -34,17 +39,15 @@ const Messages = () => {
   }, [execute, filterValues.search, pagination.page, pagination.perPage]);
 
   React.useEffect(() => {
-    fetchMessages();
+    fetchBroadcasts();
     fetchRecipientTypes({ page: 1, perPage: 99999 });
     fetchTemplateMessages({ page: 1, perPage: 99999 });
-    fetchRecipients({ page: 1, perPage: 99999 });
     fetchPhones();
-  }, [fetchMessages, fetchPhones, fetchRecipientTypes, fetchRecipients, fetchTemplateMessages]);
+  }, [fetchBroadcasts, fetchPhones, fetchRecipientTypes, fetchTemplateMessages]);
 
-  const messages = getAllMessages.data ?? [];
+  const broadcasts = getAllBroadcasts.data ?? [];
   const recipientTypes = getAllRecipientTypes.data ?? [];
   const templateMessages = getAllTemplateMessages.data ?? [];
-  const recipients = getAllRecipients.data ?? [];
   const phones = getAllPhones.data ?? [];
 
   const handleMenuClick = () => {
@@ -98,12 +101,12 @@ const Messages = () => {
   };
 
   const onCreate = (time) => {
-    let fields = [...messageFormFields({ options: { recipientTypes, templateMessages, recipients, phones } })];
+    let fields = [...messageFormFields({ options: { recipientTypes, templateMessages, phones } })];
     switch (time) {
       case 'terjadwal':
         fields.push({
-          label: 'Tanggal Mulai',
-          name: 'tanggal_mulai',
+          label: 'Dijadwalkan Pada',
+          name: 'dijadwalkan_pada',
           type: InputType.DATE
         });
         break;
@@ -111,13 +114,18 @@ const Messages = () => {
       case 'rentang':
         fields.push(
           {
+            label: 'Recurring',
+            name: 'aturan_recurring',
+            type: InputType.CRON
+          },
+          {
             label: 'Tanggal Mulai',
-            name: 'tanggal_mulai',
+            name: 'recurring_mulai',
             type: InputType.DATE
           },
           {
             label: 'Tanggal Berakhir',
-            name: 'tanggal_berakhir',
+            name: 'recurring_berakhir',
             type: InputType.DATE
           }
         );
@@ -130,22 +138,22 @@ const Messages = () => {
       onSubmit: async (values) => {
         const payload = {
           ...values,
-          kirim_sekarang: time === 'instant'
+          type: typeMap[time]
         };
 
-        if (values.tanggal_mulai) {
-          payload.tanggal_mulai = dayjs(values.tanggal_mulai).toISOString();
+        if (values.recurring_mulai) {
+          payload.recurring_mulai = dayjs(values.recurring_mulai).toISOString();
         }
 
-        if (values.tanggal_berakhir) {
-          payload.tanggal_berakhir = dayjs(values.tanggal_berakhir).toISOString();
+        if (values.recurring_berakhir) {
+          payload.recurring_berakhir = dayjs(values.recurring_berakhir).toISOString();
         }
 
         const { message, isSuccess } = await storeMessage.execute(payload);
 
         if (isSuccess) {
           success('Berhasil', message);
-          fetchMessages({ page: pagination.page, per_page: pagination.perPage });
+          fetchBroadcasts({ page: pagination.page, per_page: pagination.perPage });
         } else {
           error('Gagal', message);
         }
@@ -161,22 +169,32 @@ const Messages = () => {
     {
       title: 'Nama',
       dataIndex: 'nama',
-      sorter: (a, b) => a.nama.length - b.nama.length,
+      sorter: (a, b) => a.nama.localeCompare(b.nama),
       searchable: true
     },
     {
       title: 'Tanggal Mulai',
-      dataIndex: 'tanggal_mulai',
-      sorter: (a, b) => a.tanggal_mulai.length - b.tanggal_mulai.length,
-      searchable: true,
-      render: (record) => (record ? dateFormatter(record) : '-')
+      sorter: (a, b) => new Date(a.recurring_mulai || a.dijadwalkan_pada || a.createdAt) - new Date(b.recurring_mulai || b.dijadwalkan_pada || b.createdAt),
+      render: (_, record) => {
+        const value = record.recurring_mulai || record.dijadwalkan_pada || record.createdAt;
+
+        return value ? dateFormatter(value) : '-';
+      }
     },
     {
       title: 'Tanggal Berakhir',
-      dataIndex: 'tanggal_berakhir',
-      sorter: (a, b) => a.tanggal_berakhir.length - b.tanggal_berakhir.length,
-      searchable: true,
-      render: (record) => (record ? dateFormatter(record) : '-')
+      sorter: (a, b) => new Date(a.recurring_berakhir || 0) - new Date(b.recurring_berakhir || 0),
+      render: (_, record) => {
+        return record.recurring_berakhir ? dateFormatter(record.recurring_berakhir) : '-';
+      }
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status'
+    },
+    {
+      title: 'Tipe',
+      dataIndex: 'tipe'
     },
     {
       title: 'Aksi',
@@ -195,7 +213,7 @@ const Messages = () => {
                   const { message, isSuccess } = await deleteMessage.execute(record.id, values);
                   if (isSuccess) {
                     success('Berhasil', message);
-                    fetchMessages({ page: pagination.page, perPage: pagination.perPage });
+                    fetchBroadcasts({ page: pagination.page, perPage: pagination.perPage });
                   } else {
                     error('Gagal', message);
                   }
@@ -209,7 +227,7 @@ const Messages = () => {
     }
   ];
 
-  if (getAllMessages.isLoading) {
+  if (getAllBroadcasts.isLoading) {
     return <PageSkeleton />;
   }
 
@@ -218,9 +236,9 @@ const Messages = () => {
       <PageExplanation title={Modul.BROADCAST} subTitle="Kelola kampanye pesan siaran dan promosikan informasi penting ke banyak penerima sekaligus." />
       <div className="grid w-full grid-cols-12 gap-4">
         <Card title={<DataTableHeader modul={Modul.BROADCAST} onStore={handleMenuClick} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={onImport} />} className="col-span-12 w-full">
-          <Skeleton loading={getAllMessages.isLoading}>
+          <Skeleton loading={getAllBroadcasts.isLoading}>
             <div className="w-full max-w-full overflow-x-auto">
-              <DataTable data={messages} columns={column} loading={getAllMessages.isLoading} pagination={pagination} />
+              <DataTable data={broadcasts} columns={column} loading={getAllBroadcasts.isLoading} pagination={pagination} />
             </div>
           </Skeleton>
         </Card>
