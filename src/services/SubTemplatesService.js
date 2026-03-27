@@ -1,26 +1,26 @@
 /* eslint-disable no-unused-vars */
-import { SubTemplates } from '@/models';
+import { TemplateMessageItems } from '@/models';
 import api from '@/utils/api';
 
-export default class SubTemplatesService {
+export default class TemplateMessageItemsService {
   /**
    * @param {string} token
    * @returns {Promise<{
    *  code: HTTPStatusCode;
    *  status: boolean;
    *  message: string;
-   *  data?: SubTemplates[];
+   *  data?: TemplateMessageItems[];
    * }>}
    * */
   static async getAll({ ...filters }) {
     const params = Object.fromEntries(Object.entries(filters).filter(([_, value]) => value !== null && value !== undefined && value !== ''));
-    const response = await api.get('/content-template-message', { params });
+    const response = await api.get('/template-message-items', { params });
     if (!response.data) return response;
-    return { ...response, data: SubTemplates.fromApiData(response.data) };
+    return { ...response, data: TemplateMessageItems.fromApiData(response.data) };
   }
 
   /**
-   * @param {SubTemplates} data
+   * @param {TemplateMessageItems} data
    * @param {string} token
    * @returns {Promise<{
    *  code: HTTPStatusCode;
@@ -29,21 +29,23 @@ export default class SubTemplatesService {
    *  errors?: { [key: string]: string[] };
    * }}
    */
-  static async store(data, file) {
+  static async store(data, file, lang = '') {
     if (file) {
-      return api.post('/content-template-message', {
-        body: SubTemplates.toApiData(data),
-        file: { file: file }
+      return api.post('/template-message-items', {
+        body: TemplateMessageItems.toApiData(data),
+        file: { file: file },
+        headers: { 'x-lang': lang }
       });
     }
 
-    return api.post('/content-template-message', {
-      body: SubTemplates.toApiData(data)
+    return api.post('/template-message-items', {
+      body: TemplateMessageItems.toApiData(data),
+      headers: { 'x-lang': lang }
     });
   }
 
   /**
-   * @param {SubTemplates} data
+   * @param  {TemplateMessageItems} data
    * @param {string} token
    * @returns {Promise<{
    *  code: HTTPStatusCode;
@@ -57,7 +59,7 @@ export default class SubTemplatesService {
   }
 
   /**
-   * @param {SubTemplates} data
+   * @param  TemplateMessageItems} data
    * @param {string} token
    * @returns {Promise<{
    *  code: HTTPStatusCode;
@@ -71,7 +73,7 @@ export default class SubTemplatesService {
   }
 
   /**
-   * @param {SubTemplates} data
+   * @param  {TemplateMessageItems} data
    * @param {string} token
    * @returns {Promise<{
    *  code: HTTPStatusCode;
@@ -85,8 +87,8 @@ export default class SubTemplatesService {
   }
 
   /**
-   * @param {SubTemplates} data
-   * @param {string} token
+   * @param  {TemplateMessageItems} data
+   * @param  {File} [file] // optional
    * @returns {Promise<{
    *  code: HTTPStatusCode;
    *  status: boolean;
@@ -94,13 +96,43 @@ export default class SubTemplatesService {
    *  errors?: { [key: string]: string[] };
    * }}
    */
-  static async storeVideo(data, file) {
-    return await api.post('/content-template-message/video', { body: data, file: { file: file } });
+  static async storeAttachment(id, data, file) {
+    const payload = {
+      body: data,
+      ...(file && { file: { file } })
+    };
+
+    return await api.post(`/template-message-items/${id}/attachment`, payload);
   }
 
   /**
    * @param {number} id
-   * @param {SubTemplates} data
+   * @param {string} token
+   * @returns {Promise<{
+   *  code: HTTPStatusCode;
+   *  status: boolean;
+   *  message: string;
+   * }>}
+   */
+  static async deleteAttachment(itemsId, attachmentItemsId) {
+    return await api.delete(`/template-message-items/${itemsId}/attachment/${attachmentItemsId}`);
+  }
+
+  /**
+   * @param {string} id
+   * @returns {Promise<{
+   *  code: HTTPStatusCode;
+   *  status: boolean;
+   *  message: string;
+   * }>}
+   */
+  static async deleteItem(id, lang = '') {
+    return await api.delete(`/template-message-items/${id}`, { headers: { 'x-lang': lang } });
+  }
+
+  /**
+   * @param {number} id
+   * @param  {TemplateMessageItems} data
    * @param {string} token
    * @returns {Promise<{
    *  code: HTTPStatusCode;
@@ -110,7 +142,7 @@ export default class SubTemplatesService {
    * }>}
    */
   static async update(id, data, token) {
-    return await api.patch(`/content-template-message/${id}`, { body: SubTemplates.toApiData(data), token });
+    return await api.patch(`/content-template-message/${id}`, { body: TemplateMessageItems.toApiData(data), token });
   }
 
   /**

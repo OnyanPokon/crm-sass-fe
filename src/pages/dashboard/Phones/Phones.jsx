@@ -1,7 +1,7 @@
-import { DataTableHeader, StatusBadge, PageExplanation } from '@/components';
+import { DataTableHeader, StatusBadge, PageExplanation, PageSkeleton } from '@/components';
 import { InputType } from '@/constants';
 import Modul from '@/constants/Modul';
-import { useCrudModal, useNotification, useService } from '@/hooks';
+import { useAuth, useCrudModal, useNotification, useService } from '@/hooks';
 import { PhonesService } from '@/services';
 import {
   CheckCircleFilled,
@@ -25,15 +25,17 @@ import {
 import { Avatar, Badge, Button, Card, Modal, Spin } from 'antd';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { generateQr } from './GenerateQr';
 
 const Phones = () => {
+  const { token } = useAuth();
   const navigate = useNavigate();
   const crudModal = useCrudModal();
   const { error, success } = useNotification();
   const { execute, ...getAllPhones } = useService(PhonesService.getAll);
   const { execute: fetchDetailPhone, ...getDetailPhone } = useService(PhonesService.getDetailPhone);
   const { execute: fetchDetailProfile, ...getDetailProfile } = useService(PhonesService.getDetailProfile);
-  const { execute: generateQr, ...getAllGenerateQr } = useService(PhonesService.generateQr);
+  const restartSession = useService(PhonesService.restartSession);
   const startSession = useService(PhonesService.startSession);
   const stopSession = useService(PhonesService.stopSession);
   const logoutSession = useService(PhonesService.logoutSession);
@@ -42,9 +44,11 @@ const Phones = () => {
   const storeDisplayName = useService(PhonesService.storeDisplayName);
   const storeDisplayStatus = useService(PhonesService.storeDisplayStatus);
   const storeDisplayPicture = useService(PhonesService.storeDisplayPicture);
+  const deleteDisplayPicture = useService(PhonesService.deleteDisplayPicture);
   const [filterValues, setFilterValues] = React.useState({ search: '' });
   const [modal, setModal] = React.useState({ isOpen: false, phoneData: null, profileData: null });
   const [qrCode, setQrCode] = React.useState();
+  const [loadingGenerate, setLoadingGenerate] = React.useState(false);
 
   const fetchAllPhones = React.useCallback(() => {
     execute({ search: filterValues.search });
@@ -127,7 +131,7 @@ const Phones = () => {
         }
       ],
       onSubmit: async (values) => {
-        const { message, isSuccess } = await storePhone.execute(values);
+        const { message, isSuccess } = await storePhone.execute(values, token);
         if (isSuccess) {
           success('Berhasil', message);
           fetchAllPhones();
@@ -149,6 +153,10 @@ const Phones = () => {
 
   const onImport = () => {};
 
+  if (getAllPhones.isLoading) {
+    return <PageSkeleton />;
+  }
+
   return (
     <>
       <PageExplanation title={Modul.PHONE} subTitle="Kelola nomor WhatsApp yang terhubung ke sistem untuk komunikasi dan mengirim broadcast." />
@@ -165,7 +173,7 @@ const Phones = () => {
 
                 let profileRes = { isSuccess: true, data: null };
 
-                if (item.session.status === 'WORKING') {
+                if (item?.session?.status === 'WORKING') {
                   profileRes = await fetchDetailProfile(item.id);
 
                   if (!profileRes.isSuccess) return error('Gagal', profileRes.message);
@@ -182,7 +190,7 @@ const Phones = () => {
             >
               <div className="inline-flex items-center gap-x-4">
                 <Badge count={badgeIcon[item?.session?.status] ?? null}>
-                  <Avatar size={48} src={item.picture ? item.picture : 'https://zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png'} style={{ backgroundColor: '#fff' }} />
+                  <Avatar size={48} src={'/image_asset/profile_placeholder.jpg'} style={{ backgroundColor: '#fff' }} />
                 </Badge>
                 <div className="flex flex-col">
                   <b className="inline-flex items-center gap-x-2">
@@ -210,12 +218,12 @@ const Phones = () => {
           <div className="relative h-24 w-full rounded-lg bg-blue-500">
             <div className="group absolute -bottom-6 left-4 cursor-pointer">
               {/* Avatar */}
-              <Avatar size={86} src={modal.profileData?.picture ? modal.profileData?.picture : 'https://zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png'} style={{ backgroundColor: '#fff' }} className="rounded-full" />
+              <Avatar size={86} src={modal.profileData?.profile?.picture ? modal.profileData?.profile?.picture : '/image_asset/profile_placeholder.jpg'} style={{ backgroundColor: '#fff' }} className="rounded-full" />
 
               <button
                 onClick={() => {
                   crudModal.create({
-                    title: `Tambah Nomor`,
+                    title: `Ubah Foto Profil`,
                     formFields: [
                       {
                         label: `Foto Profil`,
@@ -254,6 +262,33 @@ const Phones = () => {
               >
                 <EditOutlined className="text-xl text-white" />
               </button>
+              {modal.profileData?.profile?.picture && (
+                <Button
+                  shape="circle"
+                  variant="solid"
+                  size="small"
+                  color="danger"
+                  icon={<DeleteOutlined />}
+                  onClick={() => {
+                    crudModal.delete.default({
+                      title: `Delete Profile Picture`,
+                      onSubmit: async () => {
+                        const { message, isSuccess } = await deleteDisplayPicture.execute(modal.phoneData.id);
+                        if (isSuccess) {
+                          success('Berhasil', message);
+                          fetchAllPhones();
+                          setModal({ isOpen: false, profileData: null, phoneData: null });
+                          setQrCode(null);
+                        } else {
+                          error('Gagal', message);
+                        }
+                        return isSuccess;
+                      }
+                    });
+                  }}
+                  className="absolute -right-1 bottom-1"
+                />
+              )}
             </div>
           </div>
 
@@ -278,6 +313,31 @@ const Phones = () => {
                     </div>
 
                     <div className="inline-flex items-center gap-x-2">
+                      {sessionStatus === 'FAILED' && (
+                        <>
+                          <Button
+                            shape="round"
+                            icon={<ReloadOutlined />}
+                            color="primary"
+                            variant="solid"
+                            loading={restartSession.isLoading}
+                            onClick={async () => {
+                              const { isSuccess, message } = await restartSession.execute(modal.phoneData.id);
+                              if (isSuccess) {
+                                success('Berhasil', message);
+                                setModal({ isOpen: false, phoneData: null });
+                                fetchAllPhones();
+                              } else {
+                                error('Gagal', message);
+                              }
+                              return isSuccess;
+                            }}
+                          >
+                            Restart
+                          </Button>
+                        </>
+                      )}
+
                       {isWaiting && (
                         <>
                           <Button
@@ -285,11 +345,16 @@ const Phones = () => {
                             icon={<QrcodeOutlined />}
                             color="primary"
                             variant="solid"
-                            loading={getAllGenerateQr.isLoading}
+                            loading={loadingGenerate}
                             onClick={async () => {
-                              const res = await generateQr(modal.phoneData.id);
-                              if (res?.data) {
-                                setQrCode(res.data);
+                              try {
+                                setLoadingGenerate(true);
+                                const result = await generateQr(modal.phoneData.id);
+                                setQrCode(result);
+                              } catch (err) {
+                                console.error(err);
+                              } finally {
+                                setLoadingGenerate(false);
                               }
                             }}
                           >
@@ -368,7 +433,7 @@ const Phones = () => {
                       <hr className="my-2 w-full" />
                       <div className="inline-flex items-center gap-x-1">
                         <span className="text-xs text-gray-500">Name :</span>
-                        <span>{modal.profileData?.name}</span>
+                        <span>{modal.profileData?.profile?.name}</span>
                         <Button
                           icon={<EditOutlined />}
                           color="primary"
@@ -376,7 +441,7 @@ const Phones = () => {
                           size="small"
                           onClick={() => {
                             crudModal.create({
-                              title: `Tambah Nomor`,
+                              title: `Ubah Nama`,
                               formFields: [
                                 {
                                   label: `Nama`,
@@ -408,7 +473,7 @@ const Phones = () => {
                       </div>
                       <div className="inline-flex items-center gap-x-1">
                         <span className="text-xs text-gray-500">Status :</span>
-                        <span>{modal.profileData?.status}</span>
+                        <span>{modal.profileData?.profile?.status}</span>
                         <Button
                           icon={<EditOutlined />}
                           color="primary"
@@ -416,7 +481,7 @@ const Phones = () => {
                           size="small"
                           onClick={() => {
                             crudModal.create({
-                              title: `Tambah Nomor`,
+                              title: `Ubah Status`,
                               formFields: [
                                 {
                                   label: `Status`,

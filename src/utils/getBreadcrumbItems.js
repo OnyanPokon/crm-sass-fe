@@ -1,3 +1,5 @@
+import strings from '@/utils/strings';
+
 export const getBreadcrumbItems = (links, pathname) => {
   const segments = pathname.split('/').filter(Boolean);
 
@@ -12,7 +14,7 @@ export const getBreadcrumbItems = (links, pathname) => {
       group.children.forEach((child) => {
         if (child.path === path) {
           items.push({
-            title: child.label,
+            title: child.labelKey ? strings(child.labelKey) : child.label,
             path
           });
         }

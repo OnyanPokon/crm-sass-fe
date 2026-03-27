@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useService } from '@/hooks';
-import { MessagesService } from '@/services';
+import { BroadcastsService } from '@/services';
 import { useChatStore } from '@/store/chat.store';
 import { CommentOutlined } from '@ant-design/icons';
 import { Avatar } from 'antd';
@@ -12,7 +12,7 @@ const ChatRoom = ({ phoneId }) => {
   const messages = useChatStore((state) => state.messages);
   const setMessages = useChatStore((state) => state.setMessages);
 
-  const { execute: fetchAllMessages } = useService(MessagesService.getAllMessageInActiveConversation);
+  const { execute: fetchAllMessages } = useService(BroadcastsService.getAllMessageInActiveConversation);
 
   React.useEffect(() => {
     if (activeConversation) {

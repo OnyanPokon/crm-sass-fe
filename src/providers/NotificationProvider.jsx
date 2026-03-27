@@ -16,19 +16,19 @@ export default function NotificationProvider({ children }) {
   const [api, contextHolder] = notification.useNotification();
 
   const success = (message, description) => {
-    api.success({ message, description });
+    api.success({ message, description, style: { zIndex: 9999 } });
   };
 
   const error = (message, description) => {
-    api.error({ message, description });
+    api.error({ message, description, style: { zIndex: 9999 } });
   };
 
   const info = (message, description) => {
-    api.info({ message, description });
+    api.info({ message, description, style: { zIndex: 9999 } });
   };
 
   const warning = (message, description) => {
-    api.warning({ message, description });
+    api.warning({ message, description, style: { zIndex: 9999 } });
   };
 
   return (

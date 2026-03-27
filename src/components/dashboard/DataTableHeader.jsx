@@ -2,6 +2,7 @@ import { DeleteOutlined, DownloadOutlined, ExportOutlined, FilterOutlined, Impor
 import { Button, Dropdown, Input, Popover, Skeleton, Typography } from 'antd';
 import PropTypes from 'prop-types';
 import Crud from './Crud';
+import { templateDownloader } from '@/utils/templateDownloader';
 
 const { Title } = Typography;
 
@@ -10,6 +11,14 @@ export default function DataHeader({ modul, selectedData, onStore, onDeleteBatch
 
   const importMenuItems = hasImportCapability
     ? [
+        {
+          key: 'template',
+          label: 'Download Template',
+          onClick: () => {
+            if (onImport.templateHandler) onImport.templateHandler();
+            else if (onImport.templateFile) templateDownloader(onImport.templateFile);
+          }
+        },
         {
           key: 'import',
           label: 'Import Data',
@@ -67,6 +76,10 @@ export default function DataHeader({ modul, selectedData, onStore, onDeleteBatch
       case 'import':
         onImport?.importHandler?.();
         break;
+      case 'template':
+        if (onImport?.templateHandler) onImport.templateHandler();
+        else if (onImport?.templateFile) templateDownloader(onImport.templateFile);
+        break;
       case 'export':
         onExport?.();
         break;
@@ -117,7 +130,7 @@ export default function DataHeader({ modul, selectedData, onStore, onDeleteBatch
             )}
             {onImport && (
               <div className="hidden lg:flex">
-                <Dropdown.Button icon={<ImportOutlined />} menu={{ items: importMenuItems }}>
+                <Dropdown.Button trigger={['click']} icon={<ImportOutlined />} menu={{ items: importMenuItems }}>
                   Import
                 </Dropdown.Button>
               </div>

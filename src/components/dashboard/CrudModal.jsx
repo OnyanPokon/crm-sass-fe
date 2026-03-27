@@ -2,7 +2,7 @@ import { CrudModalType, InputType } from '@/constants';
 import clientAsset from '@/utils/clientAsset';
 import strings from '@/utils/strings';
 import { DeleteOutlined, InboxOutlined } from '@ant-design/icons';
-import { Button, ColorPicker, DatePicker, Form, Input, InputNumber, Modal } from 'antd';
+import { Button, ColorPicker, DatePicker, Form, Input, InputNumber, Modal, TimePicker } from 'antd';
 import TextArea from 'antd/es/input/TextArea';
 import Dragger from 'antd/es/upload/Dragger';
 import PropTypes from 'prop-types';
@@ -10,7 +10,8 @@ import { useEffect, useState } from 'react';
 import { MapPicker, Select } from './input';
 import { debounce } from 'lodash';
 import { useAuth } from '@/hooks';
-
+import Cron from 'react-js-cron';
+import 'react-js-cron/dist/styles.css';
 /**
  * @param {{
  *  formFields: import('@/types/FormField').default[];
@@ -88,6 +89,12 @@ export default function CrudModal({ isModalOpen, data: initialData, close, title
       case InputType.DATE:
         return <DatePicker className="w-full" size="large" placeholder={`Pilih ${field.label}`} readOnly={field.readOnly} {...field.extra} />;
 
+      case InputType.TIME:
+        return <TimePicker className="w-full" size="large" placeholder={`Pilih ${field.label}`} format="HH:mm" disabled={field.readOnly} {...field.extra} />;
+
+      case InputType.COLOR:
+        return <ColorPicker className="w-full" disabled={field.readOnly} {...field.extra} />;
+
       case InputType.UPLOAD:
         return (
           // FIXME: if readOnly, then show only the file/image and not the drag and drop area
@@ -125,6 +132,29 @@ export default function CrudModal({ isModalOpen, data: initialData, close, title
 
       case InputType.MAP_PICKER:
         return <MapPicker form={form} handleValuesChange={handleValuesChange} realtimeData={realtimeData} />;
+      case InputType.CRON:
+        return (
+          <div className="flex flex-col gap-y-3">
+            <Input
+              size="large"
+              value={realtimeData?.[field.name]}
+              placeholder="Masukkan cron expression"
+              onChange={(e) => {
+                const value = e.target.value;
+                form.setFieldValue(field.name, value);
+                handleValuesChange({ [field.name]: value });
+              }}
+            />
+
+            <Cron
+              value={realtimeData?.[field.name]}
+              setValue={(value) => {
+                form.setFieldValue(field.name, value);
+                handleValuesChange({ [field.name]: value });
+              }}
+            />
+          </div>
+        );
       default:
         return null;
     }

@@ -5,18 +5,18 @@ import { SubTemplatesService } from '@/services';
 
 const useImageModal = () => {
   const { success, error } = useNotification();
-  const storeImage = useService(SubTemplatesService.storeImage);
+  const storeAttachment = useService(SubTemplatesService.storeAttachment);
   const modal = useCrudModal();
 
-  const open = ({ fetchAllSubTemplate, templateMessageId }) => {
+  const open = ({ fetchTemplateMessageItemCallBack, itemTemplateMessageId }) => {
     modal.create({
-      title: `Tambah ${Modul.SUB_TEMPLATE} Tipe Image`,
+      title: `Attachment ${Modul.SUB_TEMPLATE} Tipe Image`,
       formFields: [
         {
-          label: `Konten ${Modul.SUB_TEMPLATE}`,
-          name: 'content',
-          type: InputType.LONGTEXT,
-          rules: [{ required: true, message: `Konten ${Modul.SUB_TEMPLATE} harus diisi` }]
+          label: `Nama attachment ${Modul.SUB_TEMPLATE}`,
+          name: 'name',
+          type: InputType.TEXT,
+          rules: [{ required: true, message: `Nama attachment ${Modul.SUB_TEMPLATE} harus diisi` }]
         },
         {
           label: 'Upload Gambar',
@@ -34,11 +34,11 @@ const useImageModal = () => {
         }
       ],
       onSubmit: async (values) => {
-        const { message, isSuccess } = await storeImage.execute({ ...values, templateMessageId }, values.file.file);
+        const { message, isSuccess } = await storeAttachment.execute(itemTemplateMessageId, { ...values, types: 'IMAGE' }, values.file.file);
 
         if (isSuccess) {
           success('Berhasil', message);
-          fetchAllSubTemplate({ templateMessageId });
+          fetchTemplateMessageItemCallBack();
         } else {
           error('Gagal', message);
         }

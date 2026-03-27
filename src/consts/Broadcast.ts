@@ -1,0 +1,14 @@
+export const BROADCAST_TYPES = {
+  INSTANT: 'INSTANT',
+  SCHEDULED: 'SCHEDULED',
+  RECURRENT: 'RECURRING'
+} as const;
+
+export const BROADCAST_STATUS = {
+  PENDING: 'PENDING',
+  SENT: 'SENT',
+  FAILED: 'FAILED',
+  SUCCESS: 'SUCCESS'
+} as const;
+
+export default { BROADCAST_TYPES, BROADCAST_STATUS };

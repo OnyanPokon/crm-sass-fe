@@ -1,6 +1,4 @@
-import { DataTable, DataTableHeader, PageExplanation } from '@/components';
-import Modul from '@/constants/Modul';
-import { InputType } from '@/constants';
+import { DataTable, DataTableHeader, PageExplanation, PageSkeleton } from '@/components';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { DatabaseOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { Button, Card, Skeleton, Space, Tooltip } from 'antd';
@@ -8,6 +6,7 @@ import React from 'react';
 import { TemplateMessagesService } from '@/services';
 import { templateMessageFormFields } from './FormFields';
 import { useNavigate } from 'react-router-dom';
+import strings from '@/utils/strings';
 
 const TemplateMessages = () => {
   const modal = useCrudModal();
@@ -17,7 +16,6 @@ const TemplateMessages = () => {
   const storeTemplateMessage = useService(TemplateMessagesService.store);
   const updateTemplateMessage = useService(TemplateMessagesService.update);
   const deleteTemplateMessage = useService(TemplateMessagesService.delete);
-  const aiGenerateTemplateMessage = useService(TemplateMessagesService.aiGenerate);
   const [filterValues, setFilterValues] = React.useState({ search: '' });
   const pagination = usePagination({ totalData: getAllTemplateMessages.totalData });
 
@@ -37,13 +35,19 @@ const TemplateMessages = () => {
 
   const column = [
     {
-      title: 'Nama',
+      title: strings('name'),
       dataIndex: 'nama',
       sorter: (a, b) => a.nama.length - b.nama.length,
       searchable: true
     },
     {
-      title: 'Aksi',
+      title: strings('description'),
+      dataIndex: 'deskripsi',
+      sorter: (a, b) => a.deskripsi.length - b.deskripsi.length,
+      searchable: true
+    },
+    {
+      title: strings('action'),
       render: (_, record) => (
         <Space size="small">
           <Button
@@ -53,16 +57,16 @@ const TemplateMessages = () => {
             color="primary"
             onClick={() => {
               modal.edit({
-                title: `Edit ${Modul.TEMPLATE_MESSAGE}`,
+                title: `${strings('edit')} ${strings('message_templates')}`,
                 data: record,
                 formFields: templateMessageFormFields(),
                 onSubmit: async (values) => {
                   const { message, isSuccess } = await updateTemplateMessage.execute(record.id, { ...values, konten: record.konten });
                   if (isSuccess) {
-                    success('Berhasil', message);
+                    success(strings('success'), message);
                     fetchTemplateMessages({ page: pagination.page, perPage: pagination.perPage });
                   } else {
-                    error('Gagal', message);
+                    error(strings('failed'), message);
                   }
                   return isSuccess;
                 }
@@ -76,14 +80,14 @@ const TemplateMessages = () => {
             color="danger"
             onClick={() => {
               modal.delete.default({
-                title: `Delete ${Modul.TEMPLATE_MESSAGE}`,
+                title: `${strings('delete')} ${strings('message_templates')}`,
                 onSubmit: async (values) => {
                   const { message, isSuccess } = await deleteTemplateMessage.execute(record.id, values);
                   if (isSuccess) {
-                    success('Berhasil', message);
+                    success(strings('success'), message);
                     fetchTemplateMessages({ page: pagination.page, perPage: pagination.perPage });
                   } else {
-                    error('Gagal', message);
+                    error(strings('failed'), message);
                   }
                   return isSuccess;
                 }
@@ -99,34 +103,27 @@ const TemplateMessages = () => {
   ];
 
   const onCreate = () => {
-    const fields = [
-      ...templateMessageFormFields(),
-      {
-        label: 'Generate Prompt',
-        name: 'generate',
-        type: InputType.LONGTEXT
-      }
-    ];
+    const fields = templateMessageFormFields();
     modal.create({
-      title: `Tambah ${Modul.TEMPLATE_MESSAGE}`,
+      title: `${strings('add_s', strings('message_templates'))}`,
       formFields: fields,
       onSubmit: async (values) => {
-        if (values.generate && values.generate.trim() !== '') {
-          const { message, isSuccess } = await aiGenerateTemplateMessage.execute({ text: values.generate, name: values.nama });
-          if (isSuccess) {
-            success('Berhasil', message);
-            fetchTemplateMessages({ page: pagination.page, perPage: pagination.perPage });
-          } else {
-            error('Gagal', message);
-          }
-          return isSuccess;
-        }
-        const { message, isSuccess } = await storeTemplateMessage.execute({ ...values, konten: [] });
+        // if (values.generate && values.generate.trim() !== '') {
+        //   const { message, isSuccess } = await aiGenerateTemplateMessage.execute({ text: values.generate, name: values.nama });
+        //   if (isSuccess) {
+        //     success(strings('success'), message);
+        //     fetchTemplateMessages({ page: pagination.page, perPage: pagination.perPage });
+        //   } else {
+        //     error(strings('failed'), message);
+        //   }
+        //   return isSuccess;
+        // }
+        const { message, isSuccess } = await storeTemplateMessage.execute({ ...values });
         if (isSuccess) {
-          success('Berhasil', message);
+          success(strings('success'), message);
           fetchTemplateMessages({ page: pagination.page, perPage: pagination.perPage });
         } else {
-          error('Gagal', message);
+          error(strings('failed'), message);
         }
         return isSuccess;
       }
@@ -135,10 +132,14 @@ const TemplateMessages = () => {
 
   const onImport = () => {};
 
+  if (getAllTemplateMessages.isLoading) {
+    return <PageSkeleton />;
+  }
+
   return (
     <>
-      <PageExplanation title={Modul.TEMPLATE_MESSAGE} subTitle="Buat dan kelola template pesan untuk mempercepat proses komunikasi dengan pelanggan." />
-      <Card title={<DataTableHeader onStore={onCreate} modul={Modul.TEMPLATE_MESSAGE} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={onImport} />}>
+      <PageExplanation title={strings('message_templates')} subTitle={strings('template_messages_page_subtitle')} />
+      <Card title={<DataTableHeader onStore={onCreate} modul={strings('message_templates')} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={onImport} />}>
         <Skeleton loading={getAllTemplateMessages.isLoading}>
           <div className="w-full max-w-full overflow-x-auto">
             <DataTable data={templateMessages} columns={column} loading={getAllTemplateMessages.isLoading} pagination={pagination} />

@@ -5,18 +5,18 @@ import { SubTemplatesService } from '@/services';
 
 const useVideoModal = () => {
   const { success, error } = useNotification();
-  const storeVideo = useService(SubTemplatesService.storeVideo);
+  const storeAttachment = useService(SubTemplatesService.storeAttachment);
   const modal = useCrudModal();
 
-  const open = ({ fetchAllSubTemplate, templateMessageId }) => {
+  const open = ({ fetchItemTemplateMessageCallBack, itemTemplateMessageId }) => {
     modal.create({
-      title: `Tambah ${Modul.SUB_TEMPLATE} Tipe Video`,
+      title: `Attachment ${Modul.SUB_TEMPLATE} Tipe Video`,
       formFields: [
         {
-          label: `Konten ${Modul.SUB_TEMPLATE}`,
-          name: 'content',
-          type: InputType.LONGTEXT,
-          rules: [{ required: true, message: `Konten ${Modul.SUB_TEMPLATE} harus diisi` }]
+          label: `Nama attachment ${Modul.SUB_TEMPLATE}`,
+          name: 'name',
+          type: InputType.TEXT,
+          rules: [{ required: true, message: `Nama attachment ${Modul.SUB_TEMPLATE} harus diisi` }]
         },
         {
           label: 'Upload Video',
@@ -34,11 +34,11 @@ const useVideoModal = () => {
         }
       ],
       onSubmit: async (values) => {
-        const { message, isSuccess } = await storeVideo.execute({ ...values, templateMessageId }, values.file.file);
+        const { message, isSuccess } = await storeAttachment.execute(itemTemplateMessageId, { ...values, types: 'VIDEO' }, values.file.file);
 
         if (isSuccess) {
           success('Berhasil', message);
-          fetchAllSubTemplate({ templateMessageId });
+          fetchItemTemplateMessageCallBack();
         } else {
           error('Gagal', message);
         }

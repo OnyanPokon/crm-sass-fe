@@ -1,9 +1,9 @@
 import { useService } from '@/hooks';
-import { MessagesService } from '@/services';
+import { BroadcastsService } from '@/services';
 import { useChatStore } from '@/store/chat.store';
 
 export const useSendFile = (phoneId) => {
-  const sendFile = useService(MessagesService.sendFile);
+  const sendFile = useService(BroadcastsService.sendFile);
 
   const send = async (chatId, items = []) => {
     for (const item of items) {

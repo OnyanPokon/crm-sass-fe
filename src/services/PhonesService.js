@@ -1,4 +1,3 @@
-import { staticPayloadCreatePhone } from '@/data/dummyData';
 import api from '@/utils/api';
 
 export default class PhonesService {
@@ -42,7 +41,7 @@ export default class PhonesService {
    * }>}
    * */
   static async getDetailProfile(id) {
-    const response = await api.get(`/phone/${id}/profile`);
+    const response = await api.get(`/profile/${id}`);
     if (!response.data) return response;
     return { ...response, data: response.data };
   }
@@ -57,8 +56,22 @@ export default class PhonesService {
    * }>}
    * */
   static async generateQr(id) {
-    const ts = Date.now();
-    const response = await api.getFile(`/phone/${id}/login/image?ts=${ts}`);
+    const response = await api.getFile(`/phone/${id}/qr?format=image`);
+    if (!response.data) return response;
+    return { ...response, data: response.data };
+  }
+
+  /**
+   * @param {string} token
+   * @returns {Promise<{
+   *  code: HTTPStatusCode;
+   *  status: boolean;
+   *  message: string;
+   *  data?: Phones[];
+   * }>}
+   * */
+  static async generateQrNew(id) {
+    const response = await api.post(`/phone/${id}/qr?format=image`);
     if (!response.data) return response;
     return { ...response, data: response.data };
   }
@@ -73,8 +86,8 @@ export default class PhonesService {
    *  errors?: { [key: string]: string[] };
    * }}
    */
-  static async store(data) {
-    return await api.post('/phone', { body: { ...data, config: { ...staticPayloadCreatePhone } } });
+  static async store(data, token) {
+    return await api.post('/phone', { body: { ...data }, token });
   }
 
   /**
@@ -88,7 +101,7 @@ export default class PhonesService {
    * }}
    */
   static async storeDisplayName(data, id) {
-    return await api.post(`/phone/${id}/profile/name`, { body: data });
+    return await api.post(`/profile/${id}/set/name`, { body: data });
   }
 
   /**
@@ -102,7 +115,7 @@ export default class PhonesService {
    * }}
    */
   static async storeDisplayStatus(data, id) {
-    return await api.post(`/phone/${id}/profile/status`, { body: data });
+    return await api.post(`/profile/${id}/set/status`, { body: data });
   }
 
   /**
@@ -116,7 +129,20 @@ export default class PhonesService {
    * }}
    */
   static async storeDisplayPicture(data, id, file) {
-    return await api.post(`/phone/${id}/profile/picture`, { body: data, file: { file: file } });
+    return await api.post(`/profile/${id}/set/picture`, { body: data, file: { file: file } });
+  }
+
+  /**
+   * @param {number} id
+   * @param {string} token
+   * @returns {Promise<{
+   *  code: HTTPStatusCode;
+   *  status: boolean;
+   *  message: string;
+   * }>}
+   */
+  static async deleteDisplayPicture(id) {
+    return await api.delete(`/profile/${id}/delete/picture`);
   }
 
   /**
@@ -131,6 +157,20 @@ export default class PhonesService {
    */
   static async startSession(id) {
     return await api.post(`/phone/${id}/start`);
+  }
+
+  /**
+   * @param {Phones} data
+   * @param {string} token
+   * @returns {Promise<{
+   *  code: HTTPStatusCode;
+   *  status: boolean;
+   *  message: string;
+   *  errors?: { [key: string]: string[] };
+   * }}
+   */
+  static async restartSession(id) {
+    return await api.post(`/phone/${id}/restart`);
   }
 
   /**

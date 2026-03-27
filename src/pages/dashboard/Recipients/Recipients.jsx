@@ -1,21 +1,26 @@
-import { DataTable, DataTableHeader, PageExplanation } from '@/components';
+import { DataTable, DataTableHeader, PageExplanation, PageSkeleton } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
-import { CheckCircleFilled, DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { Button, Card, List, Skeleton, Space } from 'antd';
+import { CheckCircleFilled, CopyOutlined, DeleteOutlined, EditOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { Button, Card, List, Popover, Skeleton, Space } from 'antd';
 import React from 'react';
 import { toSlug } from '@/utils/toSlug';
 import { RecipientsService, RecipientTypesService } from '@/services';
-import { recipientsFormFields } from './FormFields';
+import { recipientsFormFields, recipientTypesFormFields } from './FormFields';
+import { InputType } from '@/constants';
+import strings, { getLanguage } from '@/utils/strings';
 
 const Recipients = () => {
   const modal = useCrudModal();
   const { success, error } = useNotification();
   const { execute, ...getAllRecipients } = useService(RecipientsService.getAll);
   const { execute: fetchRecipientTypes, ...getAllRecipientTypes } = useService(RecipientTypesService.getAll);
+  const storeRecipientTypes = useService(RecipientTypesService.store);
   const storeRecipient = useService(RecipientsService.store);
   const updateRecipient = useService(RecipientsService.update);
   const deleteRecipient = useService(RecipientsService.delete);
+  const getTemplate = useService(RecipientsService.getTemplate);
+  const importRecipient = useService(RecipientsService.importFile);
   const [filterValues, setFilterValues] = React.useState({ search: '' });
   const pagination = usePagination({ totalData: getAllRecipients.totalData });
 
@@ -37,25 +42,25 @@ const Recipients = () => {
 
   const column = [
     {
-      title: 'Nama',
+      title: strings('name'),
       dataIndex: 'nama',
       sorter: (a, b) => a.nama.length - b.nama.length,
       searchable: true
     },
     {
-      title: 'Number',
+      title: strings('number'),
       dataIndex: 'nomor',
       sorter: (a, b) => a.nomor.length - b.nomor.length,
       searchable: true
     },
     {
-      title: 'Tipe Recipient',
+      title: strings('recipient_types'),
       dataIndex: ['id_tipe_recipient', 'nama'],
       sorter: (a, b) => a.id_tipe_recipient.nama.length - b.id_tipe_recipient.nama.length,
       searchable: true
     },
     {
-      title: 'Aksi',
+      title: strings('action'),
       render: (_, record) => (
         <Space size="small">
           <Button
@@ -71,10 +76,10 @@ const Recipients = () => {
                 onSubmit: async (values) => {
                   const { message, isSuccess } = await updateRecipient.execute(record.id, { ...values, slug: toSlug(values.nama) });
                   if (isSuccess) {
-                    success('Berhasil', message);
+                    success(strings('success'), message);
                     fetchRecipients({ page: pagination.page, perPage: pagination.perPage });
                   } else {
-                    error('Gagal', message);
+                    error(strings('failed'), message);
                   }
                   return isSuccess;
                 }
@@ -92,10 +97,10 @@ const Recipients = () => {
                 onSubmit: async (values) => {
                   const { message, isSuccess } = await deleteRecipient.execute(record.id, values);
                   if (isSuccess) {
-                    success('Berhasil', message);
+                    success(strings('success'), message);
                     fetchRecipients({ page: pagination.page, perPage: pagination.perPage });
                   } else {
-                    error('Gagal', message);
+                    error(strings('failed'), message);
                   }
                   return isSuccess;
                 }
@@ -109,35 +114,110 @@ const Recipients = () => {
 
   const onCreate = () => {
     modal.create({
-      title: `Tambah ${Modul.RECIPIENTTYPES}`,
+      title: `${strings('add_s', strings('recipients'))}`,
       formFields: recipientsFormFields({ options: { recipientTypes: recipientTypes } }),
       onSubmit: async (values) => {
         const { message, isSuccess } = await storeRecipient.execute({ ...values, slug: toSlug(values.nama) });
         if (isSuccess) {
-          success('Berhasil', message);
+          success(strings('success'), message);
           fetchRecipients({ page: pagination.page, perPage: pagination.perPage });
         } else {
-          error('Gagal', message);
+          error(strings('failed'), message);
         }
         return isSuccess;
       }
     });
   };
 
-  const onImport = () => {};
+  const onCreateReciepentType = () => {
+    modal.create({
+      title: `${strings('add_s', strings('recipient_types'))}`,
+      formFields: recipientTypesFormFields(),
+      onSubmit: async (values) => {
+        const { message, isSuccess } = await storeRecipientTypes.execute({ ...values });
+        if (isSuccess) {
+          success(strings('success'), message);
+          fetchRecipientTypes({ page: pagination.page, perPage: pagination.perPage });
+        } else {
+          error(strings('failed'), message);
+        }
+        return isSuccess;
+      }
+    });
+  };
+
+  const onImport = () => {
+    modal.create({
+      formFields: [
+        {
+          label: `${strings('data')} ${strings('recipients')}`,
+          name: 'file',
+          type: InputType.UPLOAD,
+          max: 1,
+          beforeUpload: () => {
+            return false;
+          },
+          getFileList: (data) => {
+            return [
+              {
+                url: data?.file,
+                name: data?.name
+              }
+            ];
+          },
+          accept: ['.xlsx'],
+          rules: [{ required: true, message: strings('s_is_required', 'File import') }]
+        }
+      ],
+      title: 'Import Recipients',
+      onSubmit: async (values) => {
+        const file = values.file.file;
+        const { message, isSuccess } = await importRecipient.execute(file, getLanguage());
+        if (isSuccess) {
+          fetchRecipients();
+          success(strings('success'), message);
+        } else {
+          error(strings('failed'), message);
+        }
+        return isSuccess;
+      }
+    });
+  };
+
+  const onDownloadTemplate = async () => {
+    const { data, isSuccess } = await getTemplate.execute();
+    if (!isSuccess || !data) {
+      error(strings('failed'), strings('failed_to_download_template'));
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = data;
+    link.setAttribute('download', 'recipient_template.xlsx');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    success(strings('success'), strings('template_downloaded_successfully'));
+  };
+
+  if (getAllRecipients.isLoading) {
+    return <PageSkeleton />;
+  }
 
   return (
     <>
-      <PageExplanation title={Modul.RECIPIENTS} subTitle="Kelola daftar penerima pesan untuk kebutuhan broadcast dan komunikasi." />
+      <PageExplanation title={strings('recipients')} subTitle={strings('recipients_page_subtitle')} />
       <div className="grid w-full grid-cols-12 gap-4">
-        <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTS} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={onImport} />} className="col-span-8 w-full">
+        <Card
+          title={<DataTableHeader onStore={onCreate} modul={strings('recipients')} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={{ templateHandler: onDownloadTemplate, importHandler: onImport }} />}
+          className="col-span-8 w-full"
+        >
           <Skeleton loading={getAllRecipients.isLoading}>
             <div className="w-full max-w-full overflow-x-auto">
               <DataTable data={recipient} columns={column} loading={getAllRecipients.isLoading} pagination={pagination} />
             </div>
           </Skeleton>
         </Card>
-        <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTTYPES} />} className="col-span-4 h-fit w-full">
+        <Card title={<DataTableHeader onStore={onCreateReciepentType} modul={strings('recipient_types')} />} className="col-span-4 h-fit w-full">
           <Skeleton loading={getAllRecipientTypes.isLoading}>
             <div className="w-full max-w-full overflow-x-auto">
               <List
@@ -146,8 +226,33 @@ const Recipients = () => {
                 dataSource={recipientTypes}
                 renderItem={(item) => (
                   <List.Item>
-                    <CheckCircleFilled className="me-2 text-green-500" />
-                    {item.nama}
+                    <div className="inline-flex w-full items-center justify-between">
+                      <div className="inline-flex w-full items-center gap-x-2">
+                        <CheckCircleFilled className="me-2 text-green-500" />
+                        {item.nama}
+                      </div>
+                      <Popover
+                        title={item.nama}
+                        content={
+                          <div className="flex flex-col gap-y-2">
+                            <span>{item.deskripsi}</span>
+                            <Button
+                              icon={<CopyOutlined />}
+                              variant="filled"
+                              color="primary"
+                              onClick={() => {
+                                navigator.clipboard.writeText(item.id);
+                                success(strings('success'), strings('id_copied_successfully'));
+                              }}
+                            >
+                              {strings('copy_id')}
+                            </Button>
+                          </div>
+                        }
+                      >
+                        <Button className="w-full" icon={<InfoCircleOutlined />} variant="filled" color="primary" />
+                      </Popover>
+                    </div>
                   </List.Item>
                 )}
               />

@@ -3,6 +3,8 @@ enum InputType {
   NUMBER = 'number',
   LONGTEXT = 'longtext',
   DATE = 'date',
+  TIME = 'time',
+  COLOR = 'color',
   UPLOAD = 'upload',
   SELECT = 'select',
   SELECT_FETCH = 'select_fetch',
@@ -11,7 +13,8 @@ enum InputType {
   DOCUMENT_EDITOR = 'document-editor',
   SELECT_SEARCH = 'select-search',
   MAP_PICKER = 'map-picker',
-  COLOR_PICKER = 'color-picker'
+  COLOR_PICKER = 'color-picker',
+  CRON = 'cron'
 }
 
 export default InputType;

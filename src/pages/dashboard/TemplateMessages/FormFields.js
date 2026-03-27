@@ -12,18 +12,29 @@ export const templateMessageFormFields = () => [
         message: `Nama ${Modul.TEMPLATE_MESSAGE} harus diisi`
       }
     ]
-  }
-];
-
-export const subTemplateFormFields = () => [
+  },
   {
-    label: `Konten ${Modul.SUB_TEMPLATE}`,
-    name: 'konten',
+    label: 'Deskripsi',
+    name: 'deskripsi',
     type: InputType.LONGTEXT,
     rules: [
       {
         required: true,
-        message: `Konten ${Modul.SUB_TEMPLATE} harus diisi`
+        message: `Deskripsi ${Modul.TEMPLATE_MESSAGE} harus diisi`
+      }
+    ]
+  }
+];
+
+export const itemTemplateMessageFormFields = () => [
+  {
+    label: `Deskripsi ${Modul.SUB_TEMPLATE}`,
+    name: 'deskripsi',
+    type: InputType.LONGTEXT,
+    rules: [
+      {
+        required: true,
+        message: `Deskripsi ${Modul.SUB_TEMPLATE} harus diisi`
       }
     ]
   }
