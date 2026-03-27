@@ -1,12 +1,14 @@
 import { DataTable, DataTableHeader, PageExplanation, PageSkeleton } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
-import { CheckCircleFilled, DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { Button, Card, List, Skeleton, Space } from 'antd';
+import { CheckCircleFilled, CopyOutlined, DeleteOutlined, EditOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { Button, Card, List, Popover, Skeleton, Space } from 'antd';
 import React from 'react';
 import { toSlug } from '@/utils/toSlug';
 import { RecipientsService, RecipientTypesService } from '@/services';
 import { recipientsFormFields, recipientTypesFormFields } from './FormFields';
+import { InputType } from '@/constants';
+import * as XLSX from 'xlsx';
 
 const Recipients = () => {
   const modal = useCrudModal();
@@ -14,6 +16,7 @@ const Recipients = () => {
   const { execute, ...getAllRecipients } = useService(RecipientsService.getAll);
   const { execute: fetchRecipientTypes, ...getAllRecipientTypes } = useService(RecipientTypesService.getAll);
   const storeRecipientTypes = useService(RecipientTypesService.store);
+  const bulkRecipient = useService(RecipientsService.bulk);
   const storeRecipient = useService(RecipientsService.store);
   const updateRecipient = useService(RecipientsService.update);
   const deleteRecipient = useService(RecipientsService.delete);
@@ -142,7 +145,84 @@ const Recipients = () => {
     });
   };
 
-  const onImport = () => {};
+  const readExcel = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.readAsArrayBuffer(file);
+
+      reader.onload = (e) => {
+        try {
+          const buffer = e.target.result;
+
+          const workbook = XLSX.read(buffer, { type: 'array' });
+
+          const sheetName = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+
+          const json = XLSX.utils.sheet_to_json(sheet);
+
+          resolve(json);
+        } catch (err) {
+          reject(err);
+          error('Gagal', 'Gagal Membaca file');
+        }
+      };
+
+      reader.onerror = reject;
+    });
+  };
+
+  const onImport = () => {
+    modal.create({
+      formFields: [
+        {
+          label: `File ${Modul.RECIPIENTS} `,
+          name: 'file',
+          type: InputType.UPLOAD,
+          max: 1,
+          beforeUpload: () => {
+            return false;
+          },
+          getFileList: (data) => {
+            return [
+              {
+                url: data?.file,
+                name: data?.name
+              }
+            ];
+          },
+          accept: ['.xlsx'],
+          rules: [{ required: true, message: 'File import harus diisi' }]
+        }
+      ],
+      title: `Import ${Modul.RECIPIENTS} `,
+      onSubmit: async (values) => {
+        try {
+          const file = values.file.file;
+
+          const json = await readExcel(file);
+
+          const { message, isSuccess } = await bulkRecipient.execute({
+            data: json
+          });
+
+          if (isSuccess) {
+            fetchRecipients();
+            success('Berhasil', message);
+          } else {
+            error('Gagal', message);
+          }
+
+          return isSuccess;
+          // eslint-disable-next-line no-unused-vars
+        } catch (err) {
+          error('Error', 'Gagal membaca file Excel');
+          return false;
+        }
+      }
+    });
+  };
 
   if (getAllRecipients.isLoading) {
     return <PageSkeleton />;
@@ -152,7 +232,10 @@ const Recipients = () => {
     <>
       <PageExplanation title={Modul.RECIPIENTS} subTitle="Kelola daftar penerima pesan untuk kebutuhan broadcast dan komunikasi." />
       <div className="grid w-full grid-cols-12 gap-4">
-        <Card title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTS} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={onImport} />} className="col-span-8 w-full">
+        <Card
+          title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTS} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={{ templateFile: 'recipient.xlsx', importHandler: onImport }} />}
+          className="col-span-8 w-full"
+        >
           <Skeleton loading={getAllRecipients.isLoading}>
             <div className="w-full max-w-full overflow-x-auto">
               <DataTable data={recipient} columns={column} loading={getAllRecipients.isLoading} pagination={pagination} />
@@ -168,8 +251,33 @@ const Recipients = () => {
                 dataSource={recipientTypes}
                 renderItem={(item) => (
                   <List.Item>
-                    <CheckCircleFilled className="me-2 text-green-500" />
-                    {item.nama}
+                    <div className="inline-flex w-full items-center justify-between">
+                      <div className="inline-flex w-full items-center gap-x-2">
+                        <CheckCircleFilled className="me-2 text-green-500" />
+                        {item.nama}
+                      </div>
+                      <Popover
+                        title={item.nama}
+                        content={
+                          <div className="flex flex-col gap-y-2">
+                            <span>{item.deskripsi}</span>
+                            <Button
+                              icon={<CopyOutlined />}
+                              variant="filled"
+                              color="primary"
+                              onClick={() => {
+                                navigator.clipboard.writeText(item.id);
+                                success('Berhasil', 'Id berhasil disalin');
+                              }}
+                            >
+                              Salin Id
+                            </Button>
+                          </div>
+                        }
+                      >
+                        <Button className="w-full" icon={<InfoCircleOutlined />} variant="filled" color="primary" />
+                      </Popover>
+                    </div>
                   </List.Item>
                 )}
               />

@@ -41,6 +41,7 @@
     "react-leaflet": "^4.2.1",
     "react-quill": "^2.0.0",
     "reactflow": "^11.11.4",
+    "xlsx": "^0.18.5",
     "zustand": "^5.0.9"
   },
   "devDependencies": {

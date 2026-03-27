@@ -34,6 +34,20 @@ export default class RecipientsService {
   }
 
   /**
+   * @param {Recipients} data
+   * @param {string} token
+   * @returns {Promise<{
+   *  code: HTTPStatusCode;
+   *  status: boolean;
+   *  message: string;
+   *  errors?: { [key: string]: string[] };
+   * }}
+   */
+  static async bulk(data) {
+    return await api.post('/recipient/bulk', { body: data });
+  }
+
+  /**
    * @param {number} id
    * @param {Recipients} data
    * @param {string} token
