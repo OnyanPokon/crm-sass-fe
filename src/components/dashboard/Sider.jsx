@@ -4,6 +4,7 @@ import { Drawer, Grid, Image, Menu, Tooltip, Typography } from 'antd';
 import Sider from 'antd/es/layout/Sider';
 import PropTypes from 'prop-types';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import strings from '@/utils/strings';
 
 const DashboardSider = ({ collapsed, onCloseMenu }) => {
   const navigate = useNavigate();
@@ -31,15 +32,15 @@ const DashboardSider = ({ collapsed, onCloseMenu }) => {
 
     //   return user.eitherCan(...permissions) || user.eitherIs(...roles);
     // })
-    .map(({ label, children, icon: Icon }) => ({
-      key: label,
+    .map(({ labelKey, children, icon: Icon }) => ({
+      key: labelKey,
       label: (
-        <Tooltip title={label} placement="right" color="blue">
-          <span>{label}</span>
+        <Tooltip title={strings(labelKey)} placement="right" color="blue">
+          <span>{strings(labelKey)}</span>
         </Tooltip>
       ),
       icon: (
-        <Tooltip title={label} placement="right" color="blue">
+        <Tooltip title={strings(labelKey)} placement="right" color="blue">
           <Icon />
         </Tooltip>
       ),
@@ -49,11 +50,11 @@ const DashboardSider = ({ collapsed, onCloseMenu }) => {
           const hasRole = !roles || user?.eitherIs(...roles);
           return hasPermission && hasRole;
         })
-        .map(({ path, label }) => ({
+        .map(({ path, labelKey }) => ({
           key: path,
           label: (
-            <Tooltip title={label} placement="right" color="blue">
-              <span>{label}</span>
+            <Tooltip title={strings(labelKey)} placement="right" color="blue">
+              <span>{strings(labelKey)}</span>
             </Tooltip>
           ),
           onClick: () => navigate(path)

@@ -1,16 +1,18 @@
 import { DashboardFooter, DashboardSider } from '@/components';
 import { useAuth } from '@/hooks';
 import { LogoutOutlined, MenuOutlined } from '@ant-design/icons';
-import { Avatar, Button, Dropdown, Layout, Skeleton, Space, theme } from 'antd';
+import { Avatar, Button, Dropdown, Layout, Skeleton, Space, theme, Select } from 'antd';
 import { Content, Header } from 'antd/es/layout/layout';
 import { useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import strings, { setLanguage, getLanguage } from '@/utils/strings';
 
 const Dashboard = () => {
   const [collapsed, setCollapsed] = useState(false);
   const { logout, token, user } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [lang, setLangLocal] = useState(getLanguage());
 
   useEffect(() => {
     if (token) return;
@@ -26,7 +28,7 @@ const Dashboard = () => {
         label: (
           <button onClick={logout} className="text-color-danger-500 flex min-w-32 items-center gap-x-2">
             <LogoutOutlined />
-            Logout
+            {strings('logout')}
           </button>
         )
       }
@@ -51,6 +53,19 @@ const Dashboard = () => {
           <div className="flex h-full w-full items-center justify-between px-4">
             <Button type="text" icon={<MenuOutlined />} onClick={() => setCollapsed(!collapsed)} color="default"></Button>
             <div className="flex items-center gap-x-2">
+              <Select
+                size="small"
+                value={lang}
+                style={{ width: 120 }}
+                options={[
+                  { value: 'en', label: 'English' },
+                  { value: 'id', label: 'Indonesia' }
+                ]}
+                onChange={(value) => {
+                  setLangLocal(value);
+                  setLanguage(value);
+                }}
+              />
               {!user ? (
                 <>
                   <Skeleton.Button active className="leading-4" size="small" />
@@ -58,7 +73,7 @@ const Dashboard = () => {
                 </>
               ) : (
                 <>
-                  <span>Hai, {user.name}</span>
+                  <span>{strings('hello_name_s', user.name)}</span>
 
                   <Dropdown menu={{ items }}>
                     <a onClick={(e) => e.preventDefault()}>
