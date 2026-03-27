@@ -20,7 +20,7 @@ const oauthBaseUrl = import.meta.env.VITE_OAUTH_BASE_URL;
  *  data: any;
  * }>}
  */
-async function customFetch(endpoint, method, body, token, file, abortController) {
+async function customFetch(endpoint, method, body, token, file, abortController, headers = {}) {
   const formData = new FormData();
   for (const key in body) {
     if (file && key in file) continue;
@@ -46,6 +46,11 @@ async function customFetch(endpoint, method, body, token, file, abortController)
       Authorization: token ? `Bearer ${token}` : ''
     }
   };
+
+  for (const key in headers) {
+    if (!headers[key]) continue;
+    options.headers[key] = headers[key];
+  }
 
   if (file) {
     options.body = formData;
@@ -62,7 +67,7 @@ async function customFetch(endpoint, method, body, token, file, abortController)
   return await response.json();
 }
 
-async function customFetchOAuth(endpoint, method, body, token, file, abortController) {
+async function customFetchOAuth(endpoint, method, body, token, file, abortController, headers = {}) {
   const formData = new FormData();
   for (const key in body) {
     if (file && key in file) continue;
@@ -88,6 +93,11 @@ async function customFetchOAuth(endpoint, method, body, token, file, abortContro
       Authorization: token ? `Bearer ${token}` : ''
     }
   };
+
+  for (const key in headers) {
+    if (!headers[key]) continue;
+    options.headers[key] = headers[key];
+  }
 
   if (file) {
     options.body = formData;
@@ -117,7 +127,7 @@ async function customFetchOAuth(endpoint, method, body, token, file, abortContro
  * }) => ReturnType<typeof customFetch>}
  */
 function createCustomFetch(method) {
-  return (endpoint, { body, token, file, page, perPage = 10, params, abortController } = {}) => {
+  return (endpoint, { body, token, file, page, perPage = 10, params, abortController, headers } = {}) => {
     const cleanEndpoint = endpoint.split('?')[0];
     if (!abortController) {
       if (controllers[cleanEndpoint]) controllers[cleanEndpoint].abort();
@@ -143,12 +153,12 @@ function createCustomFetch(method) {
       else concatenatedEndpoint += '?';
       concatenatedEndpoint += searchParamsString;
     }
-    return customFetch(concatenatedEndpoint, method, body, token, file, abortController);
+    return customFetch(concatenatedEndpoint, method, body, token, file, abortController, headers);
   };
 }
 
 function createOAuthFetch(method) {
-  return (endpoint, { body, token, file, page, perPage = 10, params, abortController } = {}) => {
+  return (endpoint, { body, token, file, page, perPage = 10, params, abortController, headers } = {}) => {
     const cleanEndpoint = endpoint.split('?')[0];
     if (!abortController) {
       if (controllers[cleanEndpoint]) controllers[cleanEndpoint].abort();
@@ -174,7 +184,7 @@ function createOAuthFetch(method) {
       else concatenatedEndpoint += '?';
       concatenatedEndpoint += searchParamsString;
     }
-    return customFetchOAuth(concatenatedEndpoint, method, body, token, file, abortController);
+    return customFetchOAuth(concatenatedEndpoint, method, body, token, file, abortController, headers);
   };
 }
 

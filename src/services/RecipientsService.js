@@ -48,6 +48,10 @@ export default class RecipientsService {
     return await api.post('/recipient/bulk', { body: data });
   }
 
+  static async importFile(file, lang = '') {
+    return await api.post('/recipient/import', { file: { file }, headers: { 'x-lang': lang } });
+  }
+
   /**
    * @param {number} id
    * @param {Recipients} data

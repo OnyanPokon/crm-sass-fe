@@ -70,6 +70,7 @@ const strings = {
     audience: 'Audience',
     recipient_types: 'Recipient Types',
     recipients: 'Recipients',
+    number: 'Number',
     content: 'Content',
     knowledge_base: 'Knowledge Base',
     products: 'Products',
@@ -85,7 +86,13 @@ const strings = {
     scheduled_at: 'Scheduled At',
     recurring: 'Recurring',
     start_date: 'Start Date',
-    end_date: 'End Date'
+    end_date: 'End Date',
+    recipients_page_subtitle: 'Manage recipients list for broadcast and communication.',
+    id_copied_successfully: 'ID copied successfully',
+    copy_id: 'Copy ID',
+    failed_to_read_file: 'Failed to read Excel file',
+    template_downloaded_successfully: 'Template downloaded successfully',
+    failed_to_download_template: 'Failed to download template'
   },
   id: {
     accepted_file_types_s: 'Tipe file yang diterima: $1',
@@ -158,6 +165,7 @@ const strings = {
     audience: 'Audiens',
     recipient_types: 'Tipe Penerima',
     recipients: 'Penerima',
+    number: 'Nomor',
     content: 'Konten',
     knowledge_base: 'Basis Pengetahuan',
     products: 'Produk',
@@ -173,7 +181,13 @@ const strings = {
     scheduled_at: 'Dijadwalkan Pada',
     recurring: 'Recurring',
     start_date: 'Tanggal Mulai',
-    end_date: 'Tanggal Berakhir'
+    end_date: 'Tanggal Berakhir',
+    recipients_page_subtitle: 'Kelola daftar penerima pesan untuk kebutuhan broadcast dan komunikasi.',
+    id_copied_successfully: 'Id berhasil disalin',
+    copy_id: 'Salin Id',
+    failed_to_read_file: 'Gagal membaca file Excel',
+    template_downloaded_successfully: 'Template berhasil diunduh',
+    failed_to_download_template: 'Gagal mengunduh template'
   }
 } as const;
 

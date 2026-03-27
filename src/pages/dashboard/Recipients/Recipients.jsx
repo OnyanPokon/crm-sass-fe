@@ -8,7 +8,7 @@ import { toSlug } from '@/utils/toSlug';
 import { RecipientsService, RecipientTypesService } from '@/services';
 import { recipientsFormFields, recipientTypesFormFields } from './FormFields';
 import { InputType } from '@/constants';
-import * as XLSX from 'xlsx';
+import strings, { getLanguage } from '@/utils/strings';
 
 const Recipients = () => {
   const modal = useCrudModal();
@@ -16,11 +16,11 @@ const Recipients = () => {
   const { execute, ...getAllRecipients } = useService(RecipientsService.getAll);
   const { execute: fetchRecipientTypes, ...getAllRecipientTypes } = useService(RecipientTypesService.getAll);
   const storeRecipientTypes = useService(RecipientTypesService.store);
-  const bulkRecipient = useService(RecipientsService.bulk);
   const storeRecipient = useService(RecipientsService.store);
   const updateRecipient = useService(RecipientsService.update);
   const deleteRecipient = useService(RecipientsService.delete);
   const getTemplate = useService(RecipientsService.getTemplate);
+  const importRecipient = useService(RecipientsService.importFile);
   const [filterValues, setFilterValues] = React.useState({ search: '' });
   const pagination = usePagination({ totalData: getAllRecipients.totalData });
 
@@ -42,25 +42,25 @@ const Recipients = () => {
 
   const column = [
     {
-      title: 'Nama',
+      title: strings('name'),
       dataIndex: 'nama',
       sorter: (a, b) => a.nama.length - b.nama.length,
       searchable: true
     },
     {
-      title: 'Number',
+      title: strings('number'),
       dataIndex: 'nomor',
       sorter: (a, b) => a.nomor.length - b.nomor.length,
       searchable: true
     },
     {
-      title: 'Tipe Recipient',
+      title: strings('recipient_types'),
       dataIndex: ['id_tipe_recipient', 'nama'],
       sorter: (a, b) => a.id_tipe_recipient.nama.length - b.id_tipe_recipient.nama.length,
       searchable: true
     },
     {
-      title: 'Aksi',
+      title: strings('action'),
       render: (_, record) => (
         <Space size="small">
           <Button
@@ -76,10 +76,10 @@ const Recipients = () => {
                 onSubmit: async (values) => {
                   const { message, isSuccess } = await updateRecipient.execute(record.id, { ...values, slug: toSlug(values.nama) });
                   if (isSuccess) {
-                    success('Berhasil', message);
+                    success(strings('success'), message);
                     fetchRecipients({ page: pagination.page, perPage: pagination.perPage });
                   } else {
-                    error('Gagal', message);
+                    error(strings('failed'), message);
                   }
                   return isSuccess;
                 }
@@ -97,10 +97,10 @@ const Recipients = () => {
                 onSubmit: async (values) => {
                   const { message, isSuccess } = await deleteRecipient.execute(record.id, values);
                   if (isSuccess) {
-                    success('Berhasil', message);
+                    success(strings('success'), message);
                     fetchRecipients({ page: pagination.page, perPage: pagination.perPage });
                   } else {
-                    error('Gagal', message);
+                    error(strings('failed'), message);
                   }
                   return isSuccess;
                 }
@@ -114,15 +114,15 @@ const Recipients = () => {
 
   const onCreate = () => {
     modal.create({
-      title: `Tambah ${Modul.RECIPIENTTYPES}`,
+      title: `${strings('add_s', strings('recipients'))}`,
       formFields: recipientsFormFields({ options: { recipientTypes: recipientTypes } }),
       onSubmit: async (values) => {
         const { message, isSuccess } = await storeRecipient.execute({ ...values, slug: toSlug(values.nama) });
         if (isSuccess) {
-          success('Berhasil', message);
+          success(strings('success'), message);
           fetchRecipients({ page: pagination.page, perPage: pagination.perPage });
         } else {
-          error('Gagal', message);
+          error(strings('failed'), message);
         }
         return isSuccess;
       }
@@ -131,46 +131,18 @@ const Recipients = () => {
 
   const onCreateReciepentType = () => {
     modal.create({
-      title: `Tambah ${Modul.RECIPIENTTYPES}`,
+      title: `${strings('add_s', strings('recipient_types'))}`,
       formFields: recipientTypesFormFields(),
       onSubmit: async (values) => {
         const { message, isSuccess } = await storeRecipientTypes.execute({ ...values });
         if (isSuccess) {
-          success('Berhasil', message);
+          success(strings('success'), message);
           fetchRecipientTypes({ page: pagination.page, perPage: pagination.perPage });
         } else {
-          error('Gagal', message);
+          error(strings('failed'), message);
         }
         return isSuccess;
       }
-    });
-  };
-
-  const readExcel = (file) => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-
-      reader.readAsArrayBuffer(file);
-
-      reader.onload = (e) => {
-        try {
-          const buffer = e.target.result;
-
-          const workbook = XLSX.read(buffer, { type: 'array' });
-
-          const sheetName = workbook.SheetNames[0];
-          const sheet = workbook.Sheets[sheetName];
-
-          const json = XLSX.utils.sheet_to_json(sheet);
-
-          resolve(json);
-        } catch (err) {
-          reject(err);
-          error('Gagal', 'Gagal Membaca file');
-        }
-      };
-
-      reader.onerror = reject;
     });
   };
 
@@ -178,7 +150,7 @@ const Recipients = () => {
     modal.create({
       formFields: [
         {
-          label: `File ${Modul.RECIPIENTS} `,
+          label: `${strings('data')} ${strings('recipients')}`,
           name: 'file',
           type: InputType.UPLOAD,
           max: 1,
@@ -194,33 +166,20 @@ const Recipients = () => {
             ];
           },
           accept: ['.xlsx'],
-          rules: [{ required: true, message: 'File import harus diisi' }]
+          rules: [{ required: true, message: strings('s_is_required', 'File import') }]
         }
       ],
-      title: `Import ${Modul.RECIPIENTS} `,
+      title: 'Import Recipients',
       onSubmit: async (values) => {
-        try {
-          const file = values.file.file;
-
-          const json = await readExcel(file);
-
-          const { message, isSuccess } = await bulkRecipient.execute({
-            data: json
-          });
-
-          if (isSuccess) {
-            fetchRecipients();
-            success('Berhasil', message);
-          } else {
-            error('Gagal', message);
-          }
-
-          return isSuccess;
-          // eslint-disable-next-line no-unused-vars
-        } catch (err) {
-          error('Error', 'Gagal membaca file Excel');
-          return false;
+        const file = values.file.file;
+        const { message, isSuccess } = await importRecipient.execute(file, getLanguage());
+        if (isSuccess) {
+          fetchRecipients();
+          success(strings('success'), message);
+        } else {
+          error(strings('failed'), message);
         }
+        return isSuccess;
       }
     });
   };
@@ -228,7 +187,7 @@ const Recipients = () => {
   const onDownloadTemplate = async () => {
     const { data, isSuccess } = await getTemplate.execute();
     if (!isSuccess || !data) {
-      error('Gagal', 'Gagal mengunduh template');
+      error(strings('failed'), strings('failed_to_download_template'));
       return;
     }
     const link = document.createElement('a');
@@ -237,7 +196,7 @@ const Recipients = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    success('Berhasil', 'Template berhasil diunduh');
+    success(strings('success'), strings('template_downloaded_successfully'));
   };
 
   if (getAllRecipients.isLoading) {
@@ -246,10 +205,10 @@ const Recipients = () => {
 
   return (
     <>
-      <PageExplanation title={Modul.RECIPIENTS} subTitle="Kelola daftar penerima pesan untuk kebutuhan broadcast dan komunikasi." />
+      <PageExplanation title={strings('recipients')} subTitle={strings('recipients_page_subtitle')} />
       <div className="grid w-full grid-cols-12 gap-4">
         <Card
-          title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTS} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={{ templateHandler: onDownloadTemplate, importHandler: onImport }} />}
+          title={<DataTableHeader onStore={onCreate} modul={strings('recipients')} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={{ templateHandler: onDownloadTemplate, importHandler: onImport }} />}
           className="col-span-8 w-full"
         >
           <Skeleton loading={getAllRecipients.isLoading}>
@@ -258,7 +217,7 @@ const Recipients = () => {
             </div>
           </Skeleton>
         </Card>
-        <Card title={<DataTableHeader onStore={onCreateReciepentType} modul={Modul.RECIPIENTTYPES} />} className="col-span-4 h-fit w-full">
+        <Card title={<DataTableHeader onStore={onCreateReciepentType} modul={strings('recipient_types')} />} className="col-span-4 h-fit w-full">
           <Skeleton loading={getAllRecipientTypes.isLoading}>
             <div className="w-full max-w-full overflow-x-auto">
               <List
@@ -283,10 +242,10 @@ const Recipients = () => {
                               color="primary"
                               onClick={() => {
                                 navigator.clipboard.writeText(item.id);
-                                success('Berhasil', 'Id berhasil disalin');
+                                success(strings('success'), strings('id_copied_successfully'));
                               }}
                             >
-                              Salin Id
+                              {strings('copy_id')}
                             </Button>
                           </div>
                         }
