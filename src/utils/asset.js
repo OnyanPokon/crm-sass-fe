@@ -1,6 +1,6 @@
-const baseUrl = import.meta.env.VITE_ORIGIN_URL;
-export const ORIGIN_URL = baseUrl;
+const baseUrl = import.meta.env.VITE_FILE_BASE_URL;
+export const FILE_BASE_URL = baseUrl;
 
 export default function asset(url) {
-  return ORIGIN_URL + '/' + url;
+  return FILE_BASE_URL + '/' + url;
 }

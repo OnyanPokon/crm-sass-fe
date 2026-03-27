@@ -59,8 +59,8 @@ export default class TemplateMessagesService {
    *  errors?: { [key: string]: string[] };
    * }>}
    */
-  static async update(id, data) {
-    return await api.patch(`/template-message/${id}`, { body: TemplateMessages.toApiData(data) });
+  static async update(id, data, lang = '') {
+    return await api.patch(`/template-message/${id}`, { body: TemplateMessages.toApiData(data), headers: { 'x-lang': lang } });
   }
 
   /**

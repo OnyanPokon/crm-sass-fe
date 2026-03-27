@@ -29,16 +29,18 @@ export default class TemplateMessageItemsService {
    *  errors?: { [key: string]: string[] };
    * }}
    */
-  static async store(data, file) {
+  static async store(data, file, lang = '') {
     if (file) {
       return api.post('/template-message-items', {
         body: TemplateMessageItems.toApiData(data),
-        file: { file: file }
+        file: { file: file },
+        headers: { 'x-lang': lang }
       });
     }
 
     return api.post('/template-message-items', {
-      body: TemplateMessageItems.toApiData(data)
+      body: TemplateMessageItems.toApiData(data),
+      headers: { 'x-lang': lang }
     });
   }
 

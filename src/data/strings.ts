@@ -93,6 +93,20 @@ const strings = {
     failed_to_read_file: 'Failed to read Excel file',
     template_downloaded_successfully: 'Template downloaded successfully',
     failed_to_download_template: 'Failed to download template'
+    ,
+    description: 'Description',
+    template_messages_page_subtitle: 'Create and manage message templates to accelerate communications with audiences.',
+    template_message_items_page_subtitle: 'Manage template message items (text, image, video, document) and attachments.',
+    item_template_n: 'Template Item $1',
+    text: 'Text',
+    video: 'Video',
+    image: 'Image',
+    file: 'File',
+    data_item: 'Item Data',
+    delete_attachment: 'Delete Attachment',
+    draft_template_message: 'Draft Template Message'
+    ,
+    attachment_type: 'Attachment Type'
   },
   id: {
     accepted_file_types_s: 'Tipe file yang diterima: $1',
@@ -188,6 +202,20 @@ const strings = {
     failed_to_read_file: 'Gagal membaca file Excel',
     template_downloaded_successfully: 'Template berhasil diunduh',
     failed_to_download_template: 'Gagal mengunduh template'
+    ,
+    description: 'Deskripsi',
+    template_messages_page_subtitle: 'Buat dan kelola template pesan untuk mempercepat komunikasi dengan audiens.',
+    template_message_items_page_subtitle: 'Kelola item template pesan (teks, gambar, video, dokumen) dan lampirannya.',
+    item_template_n: 'Item Template $1',
+    text: 'Teks',
+    video: 'Video',
+    image: 'Gambar',
+    file: 'File',
+    data_item: 'Data Item',
+    delete_attachment: 'Hapus Lampiran',
+    draft_template_message: 'Draft Template Pesan'
+    ,
+    attachment_type: 'Tipe Lampiran'
   }
 } as const;
 
