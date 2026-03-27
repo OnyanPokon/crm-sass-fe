@@ -14,7 +14,10 @@ export default function DataHeader({ modul, selectedData, onStore, onDeleteBatch
         {
           key: 'template',
           label: 'Download Template',
-          onClick: () => templateDownloader(onImport.templateFile)
+          onClick: () => {
+            if (onImport.templateHandler) onImport.templateHandler();
+            else if (onImport.templateFile) templateDownloader(onImport.templateFile);
+          }
         },
         {
           key: 'import',
@@ -72,6 +75,10 @@ export default function DataHeader({ modul, selectedData, onStore, onDeleteBatch
         break;
       case 'import':
         onImport?.importHandler?.();
+        break;
+      case 'template':
+        if (onImport?.templateHandler) onImport.templateHandler();
+        else if (onImport?.templateFile) templateDownloader(onImport.templateFile);
         break;
       case 'export':
         onExport?.();

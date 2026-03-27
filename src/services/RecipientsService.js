@@ -1,6 +1,7 @@
 /* eslint-disable no-unused-vars */
 import { Recipients } from '@/models';
 import api from '@/utils/api';
+import { HttpStatusCode } from '@/constants';
 
 export default class RecipientsService {
   /**
@@ -86,5 +87,25 @@ export default class RecipientsService {
    */
   static async deleteBatch(ids, token) {
     return await api.delete(`/recipient/multi-delete/?id=${ids.join(',')}`, { token });
+  }
+
+  /**
+   * Fetch recipient import template (xlsx) as file
+   * @param {string} token
+   * @returns {Promise<{
+   *  code: HTTPStatusCode;
+   *  status: boolean;
+   *  message: string;
+   *  data?: string; // base64 data URL of the xlsx file
+   * }>}
+   */
+  static async getTemplate(token) {
+    const response = await api.getFile('/recipient/template', token);
+    return {
+      code: response.isSuccess ? HttpStatusCode.OK : HttpStatusCode.INTERNAL_SERVER_ERROR,
+      status: response.isSuccess,
+      message: response.isSuccess ? 'Template fetched' : 'Failed to fetch template',
+      data: response.data
+    };
   }
 }

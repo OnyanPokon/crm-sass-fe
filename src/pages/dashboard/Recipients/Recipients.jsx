@@ -20,6 +20,7 @@ const Recipients = () => {
   const storeRecipient = useService(RecipientsService.store);
   const updateRecipient = useService(RecipientsService.update);
   const deleteRecipient = useService(RecipientsService.delete);
+  const getTemplate = useService(RecipientsService.getTemplate);
   const [filterValues, setFilterValues] = React.useState({ search: '' });
   const pagination = usePagination({ totalData: getAllRecipients.totalData });
 
@@ -224,6 +225,21 @@ const Recipients = () => {
     });
   };
 
+  const onDownloadTemplate = async () => {
+    const { data, isSuccess } = await getTemplate.execute();
+    if (!isSuccess || !data) {
+      error('Gagal', 'Gagal mengunduh template');
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = data;
+    link.setAttribute('download', 'recipient_template.xlsx');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    success('Berhasil', 'Template berhasil diunduh');
+  };
+
   if (getAllRecipients.isLoading) {
     return <PageSkeleton />;
   }
@@ -233,7 +249,7 @@ const Recipients = () => {
       <PageExplanation title={Modul.RECIPIENTS} subTitle="Kelola daftar penerima pesan untuk kebutuhan broadcast dan komunikasi." />
       <div className="grid w-full grid-cols-12 gap-4">
         <Card
-          title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTS} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={{ templateFile: 'recipient.xlsx', importHandler: onImport }} />}
+          title={<DataTableHeader onStore={onCreate} modul={Modul.RECIPIENTS} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={{ templateHandler: onDownloadTemplate, importHandler: onImport }} />}
           className="col-span-8 w-full"
         >
           <Skeleton loading={getAllRecipients.isLoading}>
