@@ -76,6 +76,21 @@ export default class StatusesService {
   }
 
   /**
+   * Unified create endpoint
+   * @param {object} data
+   * @param {File|null} file
+   * @param {string} [lang]
+   */
+  static async create(data, file, lang = '') {
+    const payload = {
+      body: data,
+      headers: { 'x-lang': lang }
+    };
+    if (file) payload.file = { file };
+    return await api.post('/status', payload);
+  }
+
+  /**
    * @param {number} id
    * @param {Statuses} data
    * @param {string} token

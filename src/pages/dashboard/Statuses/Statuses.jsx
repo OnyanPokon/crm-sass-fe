@@ -1,24 +1,23 @@
-import { DataTable, PageExplanation, PageSkeleton } from '@/components';
-import Modul from '@/constants/Modul';
+import { DataTable, DataTableHeader, PageExplanation, PageSkeleton } from '@/components';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
-import { AudioOutlined, ClockCircleOutlined, DeleteOutlined, DownOutlined, ExclamationOutlined, FileImageOutlined, FontSizeOutlined, PlusOutlined, ScheduleOutlined, ThunderboltOutlined, VideoCameraOutlined } from '@ant-design/icons';
-import { Button, Card, Dropdown, Image, Skeleton, Space, Typography } from 'antd';
+import { AudioOutlined, DeleteOutlined, ExclamationOutlined, FileImageOutlined, FileOutlined, FontSizeOutlined, VideoCameraOutlined, ThunderboltOutlined, ClockCircleOutlined, ScheduleOutlined } from '@ant-design/icons';
+import { Button, Card, Image, Skeleton, Space } from 'antd';
 import React from 'react';
-import { statusFormFields } from './FormFields';
 import { PhonesService, StatusesService } from '@/services';
 import { InputType } from '@/constants';
 import dayjs from 'dayjs';
 import dateFormatter from '@/utils/dateFormatter';
+import strings from '@/utils/strings';
+import { getLanguage } from '@/utils/strings';
+import { STATUS_TYPES, STATUS_STATUS, MESSAGE_TYPE } from '@/consts/Status';
+import StatusBadge from '@/components/dashboard/StatusBadge';
 
 const Statuses = () => {
   const modal = useCrudModal();
   const { success, error } = useNotification();
   const { execute, ...getAllStatuses } = useService(StatusesService.getAll);
   const { execute: fetchAllPhones, ...getAllPhones } = useService(PhonesService.getAll);
-  const storeStatusText = useService(StatusesService.storeText);
-  const storeStatusImage = useService(StatusesService.storeImage);
-  const storeStatusVoice = useService(StatusesService.storeVoice);
-  const storeStatusVideo = useService(StatusesService.storeVideo);
+  const storeStatus = useService(StatusesService.create);
   const deleteStatus = useService(StatusesService.delete);
   const pagination = usePagination({ totalData: getAllStatuses.totalData });
 
@@ -44,12 +43,12 @@ const Statuses = () => {
       icon: <FontSizeOutlined />
     },
     {
-      label: 'Gambar',
+      label: 'Image',
       key: 'image',
       icon: <FileImageOutlined />
     },
     {
-      label: 'Suara',
+      label: 'Voice',
       key: 'voice',
       icon: <AudioOutlined />
     },
@@ -57,51 +56,89 @@ const Statuses = () => {
       label: 'Video',
       key: 'video',
       icon: <VideoCameraOutlined />
+    },
+    {
+      label: 'File',
+      key: 'file',
+      icon: <FileOutlined />
     }
   ];
 
-  const handleMenuClick = (e) => {
+  const openCreateFlow = () => {
     modal.show.paragraph({
       data: {
         content: (
           <div className="mt-4 flex items-start justify-center gap-x-4">
-            <Card
-              className="h-full w-full"
-              hoverable
-              onClick={() => {
-                onCreate(e.key, 'instant');
-              }}
-            >
+            <Card className="h-full w-full" hoverable onClick={() => {
+              modal.show.paragraph({
+                data: {
+                  content: (
+                    <div className="mt-4 flex items-start justify-center gap-x-4">
+                      {menuItems.map((mi) => (
+                        <Card key={mi.key} className="h-full w-full" hoverable onClick={() => onCreate(mi.key, 'instant')}>
+                          <div className="flex h-full flex-col items-center justify-center gap-y-2">
+                            {mi.icon}
+                            <span className="text-sm font-semibold">{mi.label}</span>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  )
+                }
+              });
+            }}>
               <div className="flex h-full flex-col items-center justify-center gap-y-2">
                 <ThunderboltOutlined className="mb-2 text-3xl" />
-                <span className="text-sm font-semibold">Instan</span>
-                <small className="text-center text-gray-500">Buat Status Instan.</small>
+                <span className="text-sm font-semibold">{strings('instant')}</span>
+                <small className="text-center text-gray-500">{strings('send_now')}</small>
               </div>
             </Card>
-            <Card
-              className="h-full w-full"
-              hoverable
-              onClick={() => {
-                onCreate(e.key, 'terjadwal');
-              }}
-            >
+            <Card className="h-full w-full" hoverable onClick={() => {
+              modal.show.paragraph({
+                data: {
+                  content: (
+                    <div className="mt-4 flex items-start justify-center gap-x-4">
+                      {menuItems.map((mi) => (
+                        <Card key={mi.key} className="h-full w-full" hoverable onClick={() => onCreate(mi.key, 'terjadwal')}>
+                          <div className="flex h-full flex-col items-center justify-center gap-y-2">
+                            {mi.icon}
+                            <span className="text-sm font-semibold">{mi.label}</span>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  )
+                }
+              });
+            }}>
               <div className="flex h-full flex-col items-center justify-center gap-y-2">
                 <ClockCircleOutlined className="mb-2 text-3xl" />
-                <span className="text-sm font-semibold">Terjadwal</span>
-                <small className="text-center text-gray-500">Buat status untuk nanti.</small>
+                <span className="text-sm font-semibold">{strings('scheduled')}</span>
+                <small className="text-center text-gray-500">{strings('send_later')}</small>
               </div>
             </Card>
-            <Card
-              className="h-full w-full"
-              hoverable
-              onClick={() => {
-                onCreate(e.key, 'rentang');
-              }}
-            >
+            <Card className="h-full w-full" hoverable onClick={() => {
+              modal.show.paragraph({
+                data: {
+                  content: (
+                    <div className="mt-4 flex items-start justify-center gap-x-4">
+                      {menuItems.map((mi) => (
+                        <Card key={mi.key} className="h-full w-full" hoverable onClick={() => onCreate(mi.key, 'rentang')}>
+                          <div className="flex h-full flex-col items-center justify-center gap-y-2">
+                            {mi.icon}
+                            <span className="text-sm font-semibold">{mi.label}</span>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  )
+                }
+              });
+            }}>
               <div className="flex h-full flex-col items-center justify-center gap-y-2">
                 <ScheduleOutlined className="mb-2 text-3xl" />
-                <span className="text-sm font-semibold">Rentang</span>
-                <small className="text-center text-gray-500">Buat status rentang waktu.</small>
+                <span className="text-sm font-semibold">{strings('recurring')}</span>
+                <small className="text-center text-gray-500">{strings('send_recurring')}</small>
               </div>
             </Card>
           </div>
@@ -110,131 +147,191 @@ const Statuses = () => {
     });
   };
 
-  const onCreate = (type, time) => {
-    let fields = [...statusFormFields({ options: { phones: phones } })];
-    switch (type) {
-      case 'image':
-        fields.push({
-          label: 'Upload Gambar',
-          name: 'file',
-          type: InputType.UPLOAD,
-          max: 1,
-          beforeUpload: () => false,
-          getFileList: (data) => [
-            {
-              url: data?.file,
-              name: data?.name
-            }
-          ],
-          accept: ['.png', '.jpg', '.jpeg']
-        });
-        break;
-
-      case 'voice':
-        fields.push({
-          label: 'Upload Audio',
-          name: 'file',
-          type: InputType.UPLOAD,
-          max: 1,
-          beforeUpload: () => false,
-          getFileList: (data) => [
-            {
-              url: data?.file,
-              name: data?.name
-            }
-          ],
-          accept: ['.mp3', '.wav', '.ogg']
-        });
-        break;
-
-      case 'video':
-        fields.push({
-          label: 'Upload Video',
-          name: 'file',
-          type: InputType.UPLOAD,
-          max: 1,
-          beforeUpload: () => false,
-          getFileList: (data) => [
-            {
-              url: data?.file,
-              name: data?.name
-            }
-          ],
-          accept: ['.mp4', '.mov', '.mkv']
-        });
-        break;
+  const buildCron = ({ frequency, time, weekday, startDate, monthDay }) => {
+    try {
+      const timeString = typeof time === 'string' ? time : (time ? dayjs(time).format('HH:mm') : '09:00');
+      const [hourStr, minuteStr] = (timeString || '09:00').split(':');
+      const H = parseInt(hourStr || '9', 10);
+      const M = parseInt(minuteStr || '0', 10);
+      if (Number.isNaN(H) || Number.isNaN(M)) return undefined;
+      switch (frequency) {
+        case 'DAILY':
+          return `0 ${M} ${H} * * *`;
+        case 'WEEKLY': {
+          const map = { SUN: 0, MON: 1, TUE: 2, WED: 3, THU: 4, FRI: 5, SAT: 6 };
+          const dow = map[weekday || 'MON'];
+          return `0 ${M} ${H} * * ${dow}`;
+        }
+        case 'MONTHLY': {
+          const day = monthDay && dayjs(monthDay).isValid() ? dayjs(monthDay).date() : (dayjs(startDate).isValid() ? dayjs(startDate).date() : 1);
+          return `0 ${M} ${H} ${day} * *`;
+        }
+        default:
+          return undefined;
+      }
+    } catch {
+      return undefined;
     }
-    switch (time) {
-      case 'terjadwal':
-        fields.push({
-          label: 'Tanggal Mulai',
-          name: 'tanggal_mulai',
+  };
+
+  const onCreate = (contentType, time) => {
+    let fields = [
+      {
+        label: strings('name'),
+        name: 'name',
+        type: InputType.TEXT,
+        rules: [{ required: true, message: strings('s_is_required', strings('name')) }]
+      },
+      {
+        label: strings('phones'),
+        name: 'phoneId',
+        type: InputType.SELECT,
+        options: phones.map((item) => ({ label: `${item.name} - ${item.number}`, value: item.id })),
+        rules: [{ required: true, message: strings('s_is_required', strings('phones')) }]
+      }
+    ];
+
+    if (contentType === MESSAGE_TYPE.TEXT) {
+      fields.push(
+        {
+          label: 'Text',
+          name: 'text',
+          type: InputType.LONGTEXT,
+          rules: [{ required: true, message: strings('s_is_required', 'Text') }]
+        },
+        {
+          label: 'Background Color',
+          name: 'backgroundColor',
+          type: InputType.COLOR
+        }
+      );
+    } else {
+      fields.push(
+        {
+          label: 'Caption',
+          name: 'caption',
+          type: InputType.LONGTEXT
+        },
+        {
+          label: 'File',
+          name: 'file',
+          type: InputType.UPLOAD,
+          max: 1,
+          beforeUpload: () => false,
+          accept:
+            contentType === MESSAGE_TYPE.IMAGE
+              ? ['.png', '.jpg', '.jpeg']
+              : contentType === MESSAGE_TYPE.VIDEO
+              ? ['.mp4', '.mov', '.mkv']
+              : contentType === MESSAGE_TYPE.VOICE
+              ? ['.mp3', '.wav', '.ogg']
+              : ['.pdf', '.doc', '.docx', '.txt']
+        }
+      );
+    }
+
+    if (time === 'terjadwal') {
+      fields.push({
+        label: strings('scheduled_at'),
+        name: 'scheduleAt',
+        type: InputType.DATE
+      });
+    }
+
+    if (time === 'rentang') {
+      fields.push(
+        {
+          label: strings('start_date'),
+          name: 'recurringStart',
           type: InputType.DATE
-        });
-        break;
-
-      case 'rentang':
-        fields.push(
-          {
-            label: 'Tanggal Mulai',
-            name: 'tanggal_mulai',
-            type: InputType.DATE
-          },
-          {
-            label: 'Tanggal Berakhir',
-            name: 'tanggal_berakhir',
-            type: InputType.DATE
-          }
-        );
-        break;
+        },
+        {
+          label: strings('end_date'),
+          name: 'recurringEnd',
+          type: InputType.DATE
+        },
+        {
+          label: strings('repeat_frequency') || 'Repeat',
+          name: 'repeat_frequency',
+          type: InputType.SELECT,
+          options: [
+            { label: strings('daily') || 'Daily', value: 'DAILY' },
+            { label: strings('weekly') || 'Weekly', value: 'WEEKLY' },
+            { label: strings('monthly') || 'Monthly', value: 'MONTHLY' }
+          ],
+          rules: [{ required: true, message: strings('s_is_required', strings('repeat_frequency') || 'Repeat') }]
+        },
+        {
+          label: strings('repeat_weekday') || 'Weekday',
+          name: 'repeat_weekday',
+          type: InputType.SELECT,
+          options: [
+            { label: strings('sun') || 'Sun', value: 'SUN' },
+            { label: strings('mon') || 'Mon', value: 'MON' },
+            { label: strings('tue') || 'Tue', value: 'TUE' },
+            { label: strings('wed') || 'Wed', value: 'WED' },
+            { label: strings('thu') || 'Thu', value: 'THU' },
+            { label: strings('fri') || 'Fri', value: 'FRI' },
+            { label: strings('sat') || 'Sat', value: 'SAT' }
+          ],
+          renderIf: (vals) => (vals?.repeat_frequency) === 'WEEKLY'
+        },
+        {
+          label: strings('repeat_time') || 'Time',
+          name: 'repeat_time',
+          type: InputType.TIME,
+          rules: [{ required: true, message: strings('s_is_required', strings('repeat_time') || 'Time') }]
+        },
+        {
+          label: strings('monthly_day') || 'Month Day',
+          name: 'repeat_month_day',
+          type: InputType.DATE,
+          renderIf: (vals) => (vals?.repeat_frequency) === 'MONTHLY'
+        }
+      );
     }
-
-    const serviceMap = {
-      text: storeStatusText,
-      image: storeStatusImage,
-      voice: storeStatusVoice,
-      video: storeStatusVideo
-    };
 
     modal.create({
-      title: `Tambah ${Modul.STATUS} ${type} ${time} `,
+      title: `${strings('add_s', 'Status')} ${contentType} ${time}`,
       formFields: fields,
       onSubmit: async (values) => {
         const file = values.file?.file ?? null;
-
-        const service = serviceMap[type];
-
-        if (!service) {
-          error('Gagal', 'Tipe status tidak dikenali');
-          return false;
-        }
-
-        const payload = {
-          ...values,
-          data: [],
-          kirim_sekarang: time === 'instant',
-          tipe: type
+        const bgColor =
+          typeof values.backgroundColor === 'string' ? values.backgroundColor : values.backgroundColor?.toHexString?.() || undefined;
+        const body = {
+          name: values.name,
+          contentType,
+          type: time === 'instant' ? STATUS_TYPES.INSTANT : time === 'terjadwal' ? STATUS_TYPES.SCHEDULED : STATUS_TYPES.RECURRING,
+          status: STATUS_STATUS.PENDING,
+          isActive: true,
+          phoneId: values.phoneId,
+          payload:
+            contentType === MESSAGE_TYPE.TEXT
+              ? { text: values.text, ...(bgColor ? { backgroundColor: bgColor } : {}), _type: MESSAGE_TYPE.TEXT }
+              : { caption: values.caption, _type: contentType }
         };
 
-        if (values.tanggal_mulai) {
-          payload.tanggal_mulai = dayjs(values.tanggal_mulai).toISOString();
+        if (values.scheduleAt) body.scheduleAt = dayjs(values.scheduleAt).toISOString();
+        if (values.recurringStart) body.recurringStart = dayjs(values.recurringStart).toISOString();
+        if (values.recurringEnd) body.recurringEnd = dayjs(values.recurringEnd).toISOString();
+        if (time === 'rentang') {
+          const cron = buildCron({
+            frequency: values.repeat_frequency,
+            time: values.repeat_time,
+            weekday: values.repeat_weekday,
+            startDate: values.recurringStart,
+            monthDay: values.repeat_month_day
+          });
+          if (cron) body.recurringRule = cron;
         }
 
-        if (values.tanggal_berakhir) {
-          payload.tanggal_berakhir = dayjs(values.tanggal_berakhir).toISOString();
-        }
-
-        if (file) {
-          payload.file = file;
-        }
-
-        const { message, isSuccess } = await service.execute(payload, file ? values.file.file : {});
+        const { message, isSuccess } = await storeStatus.execute(body, file, getLanguage());
 
         if (isSuccess) {
-          success('Berhasil', message);
+          success(strings('success'), message);
           fetchStatuses({ page: pagination.page, per_page: pagination.perPage });
         } else {
-          error('Gagal', message);
+          error(strings('failed'), message);
         }
 
         return isSuccess;
@@ -244,33 +341,39 @@ const Statuses = () => {
 
   const column = [
     {
-      title: 'Nama',
+      title: strings('name'),
       dataIndex: 'nama',
       sorter: (a, b) => a.nama.length - b.nama.length,
       searchable: true
     },
     {
-      title: 'Tipe Status',
+      title: strings('type'),
       dataIndex: 'tipe',
       sorter: (a, b) => a.tipe.length - b.tipe.length,
       searchable: true
     },
     {
-      title: 'Tanggal Mulai',
+      title: strings('active'),
+      dataIndex: 'is_active',
+      searchable: false,
+      render: (_, record) => (record.is_active ? <StatusBadge color="green" text={strings('active')} /> : <StatusBadge color="gray" text={strings('inactive')} />)
+    },
+    {
+      title: strings('start_date'),
       dataIndex: 'tanggal_mulai',
       sorter: (a, b) => a.tanggal_mulai.length - b.tanggal_mulai.length,
       searchable: true,
       render: (record) => (record ? dateFormatter(record) : '-')
     },
     {
-      title: 'Tanggal Berakhir',
+      title: strings('end_date'),
       dataIndex: 'tanggal_berakhir',
       sorter: (a, b) => a.tanggal_berakhir.length - b.tanggal_berakhir.length,
       searchable: true,
       render: (record) => (record ? dateFormatter(record) : '-')
     },
     {
-      title: 'Aksi',
+      title: strings('action'),
       render: (_, record) => (
         <Space size="small">
           <Button
@@ -282,27 +385,27 @@ const Statuses = () => {
               let data = [
                 {
                   key: 'nama',
-                  label: `Nama ${Modul.STATUS}`,
+                  label: strings('name'),
                   children: record.nama
                 },
                 {
                   key: 'tipe',
-                  label: `Tipe ${Modul.STATUS}`,
+                  label: strings('type'),
                   children: record.tipe
                 },
                 {
                   key: 'konten',
-                  label: `Konten ${Modul.STATUS}`,
+                  label: strings('content'),
                   children: record.konten
                 },
                 {
                   key: 'tanggal_mulai',
-                  label: `Tanggal Publish Dimulai ${Modul.STATUS}`,
+                  label: strings('start_date'),
                   children: dateFormatter(record.tanggal_mulai)
                 },
                 {
                   key: 'tanggal_berakhir',
-                  label: `Tanggal Publish Berakhir ${Modul.STATUS}`,
+                  label: strings('end_date'),
                   children: dateFormatter(record.tanggal_berakhir)
                 }
               ];
@@ -311,14 +414,14 @@ const Statuses = () => {
                 case 'image':
                   data.push({
                     key: 'file',
-                    label: `File ${Modul.STATUS}`,
+                    label: strings('file'),
                     children: <Image src={record.image} />
                   });
                   break;
                 case 'video':
                   data.push({
                     key: 'file',
-                    label: `File ${Modul.STATUS}`,
+                    label: strings('file'),
                     children: <video src={record.file} controls style={{ width: '100%', maxHeight: 400, borderRadius: 8 }} />
                   });
                   break;
@@ -326,7 +429,7 @@ const Statuses = () => {
                 case 'audio':
                   data.push({
                     key: 'file',
-                    label: `File ${Modul.STATUS}`,
+                    label: strings('file'),
                     children: <audio src={record.file} controls style={{ width: '100%' }} />
                   });
                   break;
@@ -345,14 +448,14 @@ const Statuses = () => {
             color="danger"
             onClick={() => {
               modal.delete.default({
-                title: `Delete ${Modul.STATUS}`,
+                title: `${strings('delete')} ${strings('statuses')}`,
                 onSubmit: async (values) => {
                   const { message, isSuccess } = await deleteStatus.execute(record.id, values);
                   if (isSuccess) {
-                    success('Berhasil', message);
+                    success(strings('success'), message);
                     fetchStatuses({ page: pagination.page, perPage: pagination.perPage });
                   } else {
-                    error('Gagal', message);
+                    error(strings('failed'), message);
                   }
                   return isSuccess;
                 }
@@ -370,22 +473,9 @@ const Statuses = () => {
 
   return (
     <>
-      <PageExplanation title={Modul.STATUS} subTitle="Kelola berbagai jenis status seperti teks, gambar, suara, dan video untuk update harian." />
+      <PageExplanation title={strings('statuses')} subTitle={strings('broadcasts_page_subtitle') || 'Manage statuses and promote updates.'} />
       <div className="grid w-full grid-cols-12 gap-4">
-        <Card className="col-span-12 w-full">
-          <div className="mb-6">
-            <Typography.Title level={5}>Data {Modul.STATUS}</Typography.Title>
-          </div>
-          <div className="mb-6 flex flex-col-reverse justify-end gap-2 empty:hidden md:flex-row">
-            <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }} trigger={['click']}>
-              <Button icon={<PlusOutlined />} color="primary" variant="solid">
-                <Space>
-                  Tambah
-                  <DownOutlined />
-                </Space>
-              </Button>
-            </Dropdown>
-          </div>
+        <Card className="col-span-12 w-full" title={<DataTableHeader modul={strings('statuses')} onStore={openCreateFlow} />}>
           <Skeleton loading={getAllStatuses.isLoading}>
             <div className="w-full max-w-full overflow-x-auto">
               <DataTable data={statuses} columns={column} loading={getAllStatuses.isLoading} pagination={pagination} />

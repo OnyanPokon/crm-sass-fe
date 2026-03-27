@@ -19,7 +19,7 @@ export function getLanguage(): keyof typeof stringsData {
 }
 
 export default function strings<T extends keyof (typeof stringsData)['en']>(key: T, ...args: any[]): (typeof stringsData)['en'][T] {
-  const string = (stringsData[currentLang][key] ?? stringsData.en[key]) as string;
+  const string = (stringsData[currentLang][key] ?? stringsData.en[key] ?? String(key)) as string;
   const variables = Array.from(string.matchAll(/\$[0-9]+/g)).map((match) => match[0]);
   return variables.reduce((acc, variable) => acc.replace(variable, args[parseInt(variable.slice(1)) - 1]), string) as (typeof stringsData)['en'][T];
 }

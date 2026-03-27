@@ -119,6 +119,18 @@ export default class TemplateMessageItemsService {
   }
 
   /**
+   * @param {string} id
+   * @returns {Promise<{
+   *  code: HTTPStatusCode;
+   *  status: boolean;
+   *  message: string;
+   * }>}
+   */
+  static async deleteItem(id, lang = '') {
+    return await api.delete(`/template-message-items/${id}`, { headers: { 'x-lang': lang } });
+  }
+
+  /**
    * @param {number} id
    * @param  {TemplateMessageItems} data
    * @param {string} token

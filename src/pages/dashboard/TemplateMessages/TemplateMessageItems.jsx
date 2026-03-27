@@ -1,5 +1,5 @@
 import { PageExplanation, PageSkeleton } from '@/components';
-import { DragOutlined, FileAddOutlined, FileTextOutlined, FilterOutlined, SettingOutlined } from '@ant-design/icons';
+import { DragOutlined, FileAddOutlined, FileTextOutlined, FilterOutlined, SettingOutlined, DeleteOutlined } from '@ant-design/icons';
 import { Button, Card, Empty, Image, Typography } from 'antd';
 import { TemplateMessagesService, SubTemplatesService } from '@/services';
 import { useCrudModal, useNotification, useService } from '@/hooks';
@@ -22,6 +22,7 @@ const TemplateMessageItems = () => {
   const storeItemTemplateMessage = useService(SubTemplatesService.store);
   const storeAttachment = useService(SubTemplatesService.storeAttachment);
   const updateTemplateMessage = useService(TemplateMessagesService.update);
+  const deleteItem = useService(SubTemplatesService.deleteItem);
 
   const templateMessage = templateMessageDetail.data ?? null;
   const templateMessageItems = templateMessage?.item_template_message ?? [];
@@ -60,6 +61,28 @@ const TemplateMessageItems = () => {
         </div>
         <div className="col-span-10 px-4">
           <div className="flex flex-col gap-y-2 border-l-4 border-blue-500 pl-4">
+            <div className="flex w-full items-center justify-end">
+              <Button
+                icon={<DeleteOutlined />}
+                color="danger"
+                variant="outlined"
+                onClick={() => {
+                  modal.delete.default({
+                    title: `${strings('delete')} ${'Template Item'}`,
+                    onSubmit: async () => {
+                      const { isSuccess, message } = await deleteItem.execute(item.id, getLanguage());
+                      if (isSuccess) {
+                        success(strings('success'), message);
+                        fetchTemplateMessageItemCallBack();
+                      } else {
+                        error(strings('failed'), message);
+                      }
+                      return isSuccess;
+                    }
+                  });
+                }}
+              />
+            </div>
             {att ? (
               <>
                 {att.tipe === AttachmentTypes.IMAGE && (
@@ -180,74 +203,69 @@ const TemplateMessageItems = () => {
   return (
     <>
       <PageExplanation title={strings('message_templates')} subTitle={strings('template_message_items_page_subtitle')} />
-      {!templateMessageItems.length ? (
-        <Empty />
-      ) : (
-        <Card>
-          <div className="flex w-full items-center justify-between py-2">
-            <Typography.Title level={5} style={{ margin: 0 }}>
-              {strings('draft_template_message')}
-            </Typography.Title>
-            <div className="inline-flex items-center gap-x-2">
-              <Button icon={<FilterOutlined />} color="primary" variant="filled" shape="circle" />
-              <Button icon={<SettingOutlined />} color="primary" variant="filled" shape="circle" />
-              {isDirty && (
-                <Button
-                  variant="outlined"
-                  color="primary"
-                  onClick={async () => {
-                    const payload = {
-                      nama: templateMessage?.nama || '',
-                      deskripsi: templateMessage?.deskripsi || '',
-                      templateMessageItemsIds: currentOrder
-                    };
-                    const { isSuccess, message } = await updateTemplateMessage.execute(templateMessageId, payload, getLanguage());
-                    if (isSuccess) {
-                      success(strings('success'), message);
-                      fetchTemplateMessageItemCallBack();
-                    } else {
-                      error(strings('failed'), message);
-                    }
-                  }}
-                >
-                  Update Order
-                </Button>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-12 gap-4">
-            <Card className="col-span-12 bg-slate-50" title={<Typography.Title level={5} style={{ margin: 0 }}>{strings('add')}</Typography.Title>}>
-              <Button icon={<FileAddOutlined />} variant="outlined" color="primary" onClick={onCreateItem}>
-                {strings('add_s', 'Template Item')}
+      <Card>
+        <div className="flex w-full items-center justify-between py-2">
+          <Typography.Title level={5} style={{ margin: 0 }}>
+            {strings('draft_template_message')}
+          </Typography.Title>
+          <div className="inline-flex items-center gap-x-2">
+            <Button icon={<FilterOutlined />} color="primary" variant="filled" shape="circle" />
+            <Button icon={<SettingOutlined />} color="primary" variant="filled" shape="circle" />
+            {isDirty && (
+              <Button
+                variant="outlined"
+                color="primary"
+                onClick={async () => {
+                  const payload = {
+                    nama: templateMessage?.nama || '',
+                    deskripsi: templateMessage?.deskripsi || ''
+                  };
+                  const { isSuccess, message } = await updateTemplateMessage.execute(templateMessageId, payload, getLanguage());
+                  if (isSuccess) {
+                    success(strings('success'), message);
+                    fetchTemplateMessageItemCallBack();
+                  } else {
+                    error(strings('failed'), message);
+                  }
+                }}
+              >
+                Update Order
               </Button>
-            </Card>
-            <Card className="col-span-12 h-fit w-full bg-slate-50" title={<Typography.Title level={5} style={{ margin: 0 }}>{strings('template_message_items_page_subtitle')}</Typography.Title>}>
-              {!items?.length ? (
-                <Empty />
-              ) : (
-                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
-                  if (!over || active.id === over.id) return;
-                  setItems((prev) => {
-                    const oldIndex = prev.findIndex((i) => i.id === active.id);
-                    const newIndex = prev.findIndex((i) => i.id === over.id);
-                    if (oldIndex === -1 || newIndex === -1) return prev;
-                    return arrayMove(prev, oldIndex, newIndex);
-                  });
-                }}>
-                  <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
-                    <div className="flex flex-col gap-y-2">
-                      {items.map((itm) => (
-                        <SortableItem key={itm.id} item={itm} />
-                      ))}
-                    </div>
-                  </SortableContext>
-                </DndContext>
-              )}
-            </Card>
+            )}
           </div>
-        </Card>
-      )}
+        </div>
+ 
+        <div className="grid grid-cols-12 gap-4">
+          <Card className="col-span-12 bg-slate-50" title={<Typography.Title level={5} style={{ margin: 0 }}>{strings('add')}</Typography.Title>}>
+            <Button icon={<FileAddOutlined />} variant="outlined" color="primary" onClick={onCreateItem}>
+              {strings('add_s', 'Template Item')}
+            </Button>
+          </Card>
+          <Card className="col-span-12 h-fit w-full bg-slate-50" title={<Typography.Title level={5} style={{ margin: 0 }}>{strings('template_message_items_page_subtitle')}</Typography.Title>}>
+            {!items?.length ? (
+              <Empty />
+            ) : (
+              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
+                if (!over || active.id === over.id) return;
+                setItems((prev) => {
+                  const oldIndex = prev.findIndex((i) => i.id === active.id);
+                  const newIndex = prev.findIndex((i) => i.id === over.id);
+                  if (oldIndex === -1 || newIndex === -1) return prev;
+                  return arrayMove(prev, oldIndex, newIndex);
+                });
+              }}>
+                <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+                  <div className="flex flex-col gap-y-2">
+                    {items.map((itm) => (
+                      <SortableItem key={itm.id} item={itm} />
+                    ))}
+                  </div>
+                </SortableContext>
+              </DndContext>
+            )}
+          </Card>
+        </div>
+      </Card>
     </>
   );
 };

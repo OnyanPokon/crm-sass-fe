@@ -1,26 +1,26 @@
 import { InputType } from '@/constants';
-import Modul from '@/constants/Modul';
+import strings from '@/utils/strings';
 
 export const messageFormFields = ({ options }) => [
   {
-    label: `Nama ${Modul.MESSAGE}`,
+    label: strings('name'),
     name: 'nama',
     type: InputType.TEXT,
     rules: [
       {
         required: true,
-        message: `Nama ${Modul.MESSAGE} harus diisi`
+        message: strings('s_is_required', strings('name'))
       }
     ]
   },
   {
-    label: `Template ${Modul.MESSAGE}`,
+    label: strings('message_templates'),
     name: 'id_template_message',
     type: InputType.SELECT,
     rules: [
       {
         required: true,
-        message: `Template ${Modul.MESSAGE} harus diisi`
+        message: strings('s_is_required', strings('message_templates'))
       }
     ],
     options: options.templateMessages.map((item) => ({
@@ -30,13 +30,13 @@ export const messageFormFields = ({ options }) => [
   },
 
   {
-    label: `Tipe Recipient ${Modul.MESSAGE}`,
+    label: strings('recipient_types'),
     name: 'id_recipient_type',
     type: InputType.SELECT,
     rules: [
       {
         required: true,
-        message: `Tipe Recipient ${Modul.MESSAGE} harus diisi`
+        message: strings('s_is_required', strings('recipient_types'))
       }
     ],
     options: options.recipientTypes.map((item) => ({
@@ -45,13 +45,13 @@ export const messageFormFields = ({ options }) => [
     }))
   },
   {
-    label: `Phone ${Modul.MESSAGE}`,
+    label: strings('phones'),
     name: 'id_phone',
     type: InputType.SELECT,
     rules: [
       {
         required: true,
-        message: `Phone ${Modul.MESSAGE} harus diisi`
+        message: strings('s_is_required', strings('phones'))
       }
     ],
     options: options.phones.map((item) => ({

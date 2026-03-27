@@ -22,13 +22,11 @@ export interface IncomingApiData {
 export interface OutgoingApiData {
   name: string;
   desc: string;
-  templateMessageItemsIds?: string[];
 }
 
 interface FormValue {
   nama: string;
   deskripsi: string;
-  templateMessageItemsIds?: string[];
 }
 
 type ReturnType<S, From, To> = S extends From[] ? To[] : To;
@@ -80,10 +78,6 @@ export default class TemplateMessages extends Model {
       name: templateMessages.nama,
       desc: templateMessages.deskripsi
     };
-
-    if (templateMessages.templateMessageItemsIds) {
-      apiData.templateMessageItemsIds = templateMessages.templateMessageItemsIds;
-    }
 
     return apiData as ReturnType<T, FormValue, OutgoingApiData>;
   }

@@ -186,4 +186,17 @@ export default class BroadcastsService {
   static async deleteBatch(ids, token) {
     return await api.delete(`/message/multi-delete/?id=${ids.join(',')}`, { token });
   }
+
+  /**
+   * @param {string} id
+   * @returns {Promise<{
+   *  code: HTTPStatusCode;
+   *  status: boolean;
+   *  message: string;
+   *  data?: any;
+   * }>}
+   */
+  static async getDetail(id) {
+    return await api.get(`/broadcast/${id}`);
+  }
 }

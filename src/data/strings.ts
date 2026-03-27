@@ -107,6 +107,35 @@ const strings = {
     draft_template_message: 'Draft Template Message'
     ,
     attachment_type: 'Attachment Type'
+    ,
+    broadcast: 'Broadcast',
+    broadcasts_page_subtitle: 'Manage broadcast campaigns and promote important information to many recipients.',
+    instant: 'Instant',
+    scheduled: 'Scheduled',
+    send_now: 'Send now.',
+    send_later: 'Send later.',
+    send_recurring: 'Send on a recurring schedule.',
+    repeat_frequency: 'Repeat Frequency',
+    repeat_weekday: 'Repeat Weekday',
+    repeat_time: 'Repeat Time',
+    daily: 'Daily',
+    weekly: 'Weekly',
+    monthly: 'Monthly',
+    monthly_day: 'Month Day',
+    sun: 'Sun',
+    mon: 'Mon',
+    tue: 'Tue',
+    wed: 'Wed',
+    thu: 'Thu',
+    fri: 'Fri',
+    sat: 'Sat',
+    type: 'Type'
+    ,
+    active: 'Active',
+    inactive: 'Inactive'
+    ,
+    created_at: 'Created At',
+    updated_at: 'Updated At'
   },
   id: {
     accepted_file_types_s: 'Tipe file yang diterima: $1',
@@ -216,6 +245,35 @@ const strings = {
     draft_template_message: 'Draft Template Pesan'
     ,
     attachment_type: 'Tipe Lampiran'
+    ,
+    broadcast: 'Broadcast',
+    broadcasts_page_subtitle: 'Kelola kampanye pesan siaran dan promosikan informasi penting ke banyak penerima sekaligus.',
+    instant: 'Instan',
+    scheduled: 'Terjadwal',
+    send_now: 'Kirim sekarang.',
+    send_later: 'Kirim nanti.',
+    send_recurring: 'Kirim secara berulang.',
+    repeat_frequency: 'Frekuensi Ulang',
+    repeat_weekday: 'Hari dalam Minggu',
+    repeat_time: 'Waktu',
+    daily: 'Harian',
+    weekly: 'Mingguan',
+    monthly: 'Bulanan',
+    monthly_day: 'Tanggal Bulan',
+    sun: 'Min',
+    mon: 'Sen',
+    tue: 'Sel',
+    wed: 'Rab',
+    thu: 'Kam',
+    fri: 'Jum',
+    sat: 'Sab',
+    type: 'Tipe'
+    ,
+    active: 'Aktif',
+    inactive: 'Tidak Aktif'
+    ,
+    created_at: 'Dibuat Pada',
+    updated_at: 'Diperbarui Pada'
   }
 } as const;
 
