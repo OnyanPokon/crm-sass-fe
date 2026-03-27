@@ -1,6 +1,7 @@
 import * as Auth from '@/pages/auth';
 import * as Dashboard from '@/pages/dashboard';
 import * as Landing from '@/pages/landing';
+import * as Maintenance from '@/pages/maintenance';
 import { DashboardOutlined, PhoneOutlined, UserOutlined, SettingOutlined } from '@ant-design/icons';
 import strings from '@/utils/strings';
 
@@ -49,8 +50,8 @@ export const dashboardLink = [
     label: strings('content'),
     icon: DashboardOutlined,
     children: [
-      { path: '/dashboard/knowledges', labelKey: 'knowledge_base', label: strings('knowledge_base'), element: Dashboard.Knowledges },
-      { path: '/dashboard/products', labelKey: 'products', label: strings('products'), element: Dashboard.Products },
+      { path: '/dashboard/knowledges', labelKey: 'knowledge_base', label: strings('knowledge_base'), element: Maintenance.Maintenance },
+      { path: '/dashboard/products', labelKey: 'products', label: strings('products'), element: Maintenance.Maintenance },
       { path: '/dashboard/template_messages', labelKey: 'message_templates', label: strings('message_templates'), element: Dashboard.TemplateMessages }
     ]
   },
@@ -60,7 +61,7 @@ export const dashboardLink = [
     icon: PhoneOutlined,
     children: [
       { path: '/dashboard/broadcast', labelKey: 'broadcast', label: strings('broadcast'), element: Dashboard.Messages },
-      { path: '/dashboard/flows', labelKey: 'automation_flows', label: strings('automation_flows'), element: Dashboard.Flows },
+      { path: '/dashboard/flows', labelKey: 'automation_flows', label: strings('automation_flows'), element: Maintenance.Maintenance },
       { path: '/dashboard/statuses', labelKey: 'statuses', label: strings('statuses'), element: Dashboard.Statuses },
       { path: '/dashboard/phones', labelKey: 'phones', label: strings('phones'), element: Dashboard.Phones }
     ]

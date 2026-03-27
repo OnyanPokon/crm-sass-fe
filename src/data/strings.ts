@@ -135,7 +135,9 @@ const strings = {
     inactive: 'Inactive'
     ,
     created_at: 'Created At',
-    updated_at: 'Updated At'
+    updated_at: 'Updated At',
+    maintenance: 'Maintenance',
+    maintenance_message: 'This feature is under maintenance. Please check back later.'
   },
   id: {
     accepted_file_types_s: 'Tipe file yang diterima: $1',
@@ -273,7 +275,9 @@ const strings = {
     inactive: 'Tidak Aktif'
     ,
     created_at: 'Dibuat Pada',
-    updated_at: 'Diperbarui Pada'
+    updated_at: 'Diperbarui Pada',
+    maintenance: 'Pemeliharaan',
+    maintenance_message: 'Fitur ini sedang dalam pemeliharaan. Silakan coba lagi nanti.'
   }
 } as const;
 
