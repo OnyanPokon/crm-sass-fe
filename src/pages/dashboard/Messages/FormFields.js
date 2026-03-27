@@ -17,7 +17,6 @@ export const messageFormFields = ({ options }) => [
     label: `Template ${Modul.MESSAGE}`,
     name: 'id_template_message',
     type: InputType.SELECT,
-    mode: 'multiple',
     rules: [
       {
         required: true,
@@ -34,7 +33,6 @@ export const messageFormFields = ({ options }) => [
     label: `Tipe Recipient ${Modul.MESSAGE}`,
     name: 'id_recipient_type',
     type: InputType.SELECT,
-    mode: 'multiple',
     rules: [
       {
         required: true,
@@ -47,26 +45,9 @@ export const messageFormFields = ({ options }) => [
     }))
   },
   {
-    label: `Recipient ${Modul.MESSAGE}`,
-    name: 'id_recipient',
-    type: InputType.SELECT,
-    mode: 'multiple',
-    rules: [
-      {
-        required: true,
-        message: `Recipient ${Modul.MESSAGE} harus diisi`
-      }
-    ],
-    options: options.recipients.map((item) => ({
-      label: item.nama,
-      value: item.id
-    }))
-  },
-  {
     label: `Phone ${Modul.MESSAGE}`,
     name: 'id_phone',
     type: InputType.SELECT,
-    mode: 'multiple',
     rules: [
       {
         required: true,

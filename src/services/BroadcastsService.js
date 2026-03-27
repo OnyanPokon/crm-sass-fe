@@ -1,7 +1,7 @@
-import { Messages } from '@/models';
+import { Broadcasts } from '@/models';
 import api from '@/utils/api';
 
-export default class MessagesService {
+export default class BroadcastsService {
   /**
    * @param {string} token
    * @returns {Promise<{
@@ -12,9 +12,9 @@ export default class MessagesService {
    * }>}
    * */
   static async getAll(token) {
-    const response = await api.get('/message', { token });
+    const response = await api.get('/broadcast', { token });
     if (!response.data) return response;
-    return { ...response, data: Messages.fromApiData(response.data) };
+    return { ...response, data: Broadcasts.fromApiData(response.data) };
   }
 
   /**
@@ -143,7 +143,7 @@ export default class MessagesService {
    * }}
    */
   static async store(data, token) {
-    return await api.post('/message', { body: Messages.toApiData(data), token });
+    return await api.post('/broadcast', { body: Broadcasts.toApiData(data), token });
   }
 
   /**
@@ -171,7 +171,7 @@ export default class MessagesService {
    * }>}
    */
   static async delete(id, token) {
-    return await api.delete(`/message/${id}`, { token });
+    return await api.delete(`/broadcast/${id}`, { token });
   }
 
   /**

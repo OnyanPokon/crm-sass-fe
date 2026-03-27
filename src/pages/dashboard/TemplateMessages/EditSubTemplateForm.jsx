@@ -4,7 +4,7 @@ import { useCrudModal, useNotification, useService } from '@/hooks';
 import { SubTemplatesService } from '@/services';
 import { EditOutlined, FileOutlined } from '@ant-design/icons';
 import { Button, Image, Typography } from 'antd';
-import { subTemplateFormFields } from './FormFields';
+import { itemTemplateMessageFormFields } from './FormFields';
 
 export default function EditSubTemplateForm({ data, fetch }) {
   const updateSubTemplate = useService(SubTemplatesService.update);
@@ -86,7 +86,7 @@ export default function EditSubTemplateForm({ data, fetch }) {
               modal.edit({
                 title: `Edit ${Modul.SUB_TEMPLATE}`,
                 data: { ...data },
-                formFields: subTemplateFormFields(),
+                formFields: itemTemplateMessageFormFields(),
                 onSubmit: async (values) => {
                   const { message, isSuccess } = await updateSubTemplate.execute(data.id, values);
                   if (isSuccess) {

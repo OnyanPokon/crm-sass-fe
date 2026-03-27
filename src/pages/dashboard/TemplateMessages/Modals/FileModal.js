@@ -5,21 +5,21 @@ import { SubTemplatesService } from '@/services';
 
 const useFileModal = () => {
   const { success, error } = useNotification();
-  const storeFile = useService(SubTemplatesService.storeFile);
+  const storeAttachment = useService(SubTemplatesService.storeAttachment);
   const modal = useCrudModal();
 
-  const open = ({ fetchAllSubTemplate, templateMessageId }) => {
+  const open = ({ fetchTemplateMessageItemCallBack, itemTemplateMessageId }) => {
     modal.create({
-      title: `Tambah ${Modul.SUB_TEMPLATE} Tipe File`,
+      title: `Attachment ${Modul.SUB_TEMPLATE} Tipe File`,
       formFields: [
         {
-          label: `Konten ${Modul.SUB_TEMPLATE}`,
-          name: 'content',
-          type: InputType.LONGTEXT,
-          rules: [{ required: true, message: `Konten ${Modul.SUB_TEMPLATE} harus diisi` }]
+          label: `Nama attachment ${Modul.SUB_TEMPLATE}`,
+          name: 'name',
+          type: InputType.TEXT,
+          rules: [{ required: true, message: `Nama attachment ${Modul.SUB_TEMPLATE} harus diisi` }]
         },
         {
-          label: 'Upload Gambar',
+          label: 'Upload File',
           name: 'file',
           type: InputType.UPLOAD,
           max: 1,
@@ -34,11 +34,11 @@ const useFileModal = () => {
         }
       ],
       onSubmit: async (values) => {
-        const { message, isSuccess } = await storeFile.execute({ ...values, templateMessageId }, values.file.file);
+        const { message, isSuccess } = await storeAttachment.execute(itemTemplateMessageId, { ...values, types: 'DOCUMENT' }, values.file.file);
 
         if (isSuccess) {
           success('Berhasil', message);
-          fetchAllSubTemplate({ templateMessageId });
+          fetchTemplateMessageItemCallBack();
         } else {
           error('Gagal', message);
         }

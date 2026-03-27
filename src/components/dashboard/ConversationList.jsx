@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useService } from '@/hooks';
-import { MessagesService } from '@/services';
+import { BroadcastsService } from '@/services';
 import { useChatStore } from '@/store/chat.store';
 import { WhatsAppOutlined } from '@ant-design/icons';
 import { Avatar, Badge } from 'antd';
@@ -12,7 +12,7 @@ const ConversationList = ({ phoneId }) => {
   const setActiveConversation = useChatStore((state) => state.setActiveConversation);
   const activeConversation = useChatStore((state) => state.activeConversation);
 
-  const { execute: fetchChatOverview } = useService(MessagesService.getAllChatOverview);
+  const { execute: fetchChatOverview } = useService(BroadcastsService.getAllChatOverview);
 
   React.useEffect(() => {
     if (conversations.length > 0) return; // ⛔ CEGAH OVERWRITE

@@ -13,9 +13,9 @@ enum Modul {
   KNOWLEDGES = 'Knowledges',
   FLOWS = 'FLow',
   STATUS = 'Status',
-  MESSAGE = 'Pesan',
+  MESSAGE = 'Broadcast',
   TEMPLATE_MESSAGE = 'Template Message',
-  SUB_TEMPLATE = 'Sub Template Message',
+  SUB_TEMPLATE = 'Item Template Message',
   PHONE = 'Phone',
   PRODUCTS = 'Products'
 }

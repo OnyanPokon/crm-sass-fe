@@ -1,4 +1,4 @@
-import { DataTable, DataTableHeader, PageExplanation } from '@/components';
+import { DataTable, DataTableHeader, PageExplanation, PageSkeleton } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { DatabaseOutlined, DeleteOutlined, EditOutlined, ExclamationOutlined, UserOutlined } from '@ant-design/icons';
@@ -233,6 +233,10 @@ const Flows = () => {
   };
 
   const onImport = () => {};
+
+  if (getAllFlows.isLoading) {
+    return <PageSkeleton />;
+  }
 
   return (
     <>

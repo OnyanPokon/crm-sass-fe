@@ -182,8 +182,6 @@ export default function BaseNode({ data }) {
     return isSuccess;
   };
 
-  console.log(data);
-
   return (
     <Popover
       trigger={'click'}

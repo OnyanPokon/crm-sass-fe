@@ -1,4 +1,4 @@
-import { DataTable, DataTableHeader, PageExplanation } from '@/components';
+import { DataTable, DataTableHeader, PageExplanation, PageSkeleton } from '@/components';
 import Modul from '@/constants/Modul';
 import { Card, Space, Button, List } from 'antd';
 import { RecipientTypes as RecipientTypeModel } from '@/models';
@@ -217,15 +217,17 @@ const RecipientTypes = () => {
 
   const onImport = () => {};
 
+  if (getAllKnowledges.isLoading) {
+    return <PageSkeleton />;
+  }
+
   return (
     <>
       <PageExplanation title={Modul.KNOWLEDGES} subTitle="Kelola tipe penerima pesan untuk mengelompokkan recipient seperti customer, lead, reseller, atau partner." />
       <Card title={<DataTableHeader onStore={onCreate} modul={Modul.KNOWLEDGES} model={RecipientTypeModel} onImport={onImport} />}>
-        {/* <Skeleton loading={getAllKnowledges.isLoading}> */}
         <div className="w-full max-w-full overflow-x-auto">
           <DataTable data={knowledges} columns={column} loading={getAllKnowledges.isLoading} pagination={pagination} />
         </div>
-        {/* </Skeleton> */}
       </Card>
     </>
   );

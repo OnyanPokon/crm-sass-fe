@@ -1,4 +1,4 @@
-import { DataTable, PageExplanation } from '@/components';
+import { DataTable, PageExplanation, PageSkeleton } from '@/components';
 import Modul from '@/constants/Modul';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { AudioOutlined, ClockCircleOutlined, DeleteOutlined, DownOutlined, ExclamationOutlined, FileImageOutlined, FontSizeOutlined, PlusOutlined, ScheduleOutlined, ThunderboltOutlined, VideoCameraOutlined } from '@ant-design/icons';
@@ -363,6 +363,10 @@ const Statuses = () => {
       )
     }
   ];
+
+  if (getAllStatuses.isLoading) {
+    return <PageSkeleton />;
+  }
 
   return (
     <>

@@ -10,7 +10,8 @@ import { useEffect, useState } from 'react';
 import { MapPicker, Select } from './input';
 import { debounce } from 'lodash';
 import { useAuth } from '@/hooks';
-
+import Cron from 'react-js-cron';
+import 'react-js-cron/dist/styles.css';
 /**
  * @param {{
  *  formFields: import('@/types/FormField').default[];
@@ -125,6 +126,29 @@ export default function CrudModal({ isModalOpen, data: initialData, close, title
 
       case InputType.MAP_PICKER:
         return <MapPicker form={form} handleValuesChange={handleValuesChange} realtimeData={realtimeData} />;
+      case InputType.CRON:
+        return (
+          <div className="flex flex-col gap-y-3">
+            <Input
+              size="large"
+              value={realtimeData?.[field.name]}
+              placeholder="Masukkan cron expression"
+              onChange={(e) => {
+                const value = e.target.value;
+                form.setFieldValue(field.name, value);
+                handleValuesChange({ [field.name]: value });
+              }}
+            />
+
+            <Cron
+              value={realtimeData?.[field.name]}
+              setValue={(value) => {
+                form.setFieldValue(field.name, value);
+                handleValuesChange({ [field.name]: value });
+              }}
+            />
+          </div>
+        );
       default:
         return null;
     }

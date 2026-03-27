@@ -1,9 +1,9 @@
 import { useService } from '@/hooks';
-import { MessagesService } from '@/services';
+import { BroadcastsService } from '@/services';
 import { useChatStore } from '@/store/chat.store';
 
 export const useSendText = (phoneId) => {
-  const sendText = useService(MessagesService.sendText);
+  const sendText = useService(BroadcastsService.sendText);
 
   const send = async (chatId, text) => {
     const { isSuccess, message } = await sendText.execute(

@@ -4,7 +4,8 @@ export interface IncomingApiData {
   id: string;
   name: string;
   number: string;
-  recipientType: {
+  typeId: string;
+  type: {
     id: string;
     name: string;
     slug: string;
@@ -14,7 +15,7 @@ export interface IncomingApiData {
 export interface OutgoingApiData {
   name: string;
   number: string;
-  recipientTypeId: string;
+  typeId: string;
 }
 
 interface FormValue {
@@ -30,6 +31,7 @@ export default class Recipients extends Model {
     public id: string,
     public nama: string,
     public nomor: string,
+    public tipe_id: string,
     public id_tipe_recipient: {
       id: string;
       nama: string;
@@ -41,10 +43,10 @@ export default class Recipients extends Model {
 
   public static fromApiData<T extends IncomingApiData | IncomingApiData[]>(apiData: T): ReturnType<T, IncomingApiData, Recipients> {
     if (Array.isArray(apiData)) return apiData.map((object) => this.fromApiData(object)) as ReturnType<T, IncomingApiData, Recipients>;
-    return new Recipients(apiData.id, apiData.name, apiData.number, {
-      id: apiData.recipientType.id,
-      nama: apiData.recipientType.name,
-      slug: apiData.recipientType.slug
+    return new Recipients(apiData.id, apiData.name, apiData.number, apiData.typeId, {
+      id: apiData.type.id,
+      nama: apiData.type.name,
+      slug: apiData.type.slug
     }) as ReturnType<T, IncomingApiData, Recipients>;
   }
 
@@ -53,7 +55,7 @@ export default class Recipients extends Model {
     const apiData: OutgoingApiData = {
       name: recipients.nama,
       number: recipients.nomor,
-      recipientTypeId: recipients.id_tipe_recipient
+      typeId: recipients.id_tipe_recipient
     };
 
     return apiData as ReturnType<T, FormValue, OutgoingApiData>;
