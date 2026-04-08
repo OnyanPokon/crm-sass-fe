@@ -2,17 +2,26 @@ import { HttpStatusCode } from '@/constants';
 import env from '@/utils/env';
 import { useCallback, useState } from 'react';
 
+const normalizePagination = (pagination: any) => {
+  if (!pagination) return null;
+
+  return {
+    total: pagination.total ?? pagination.totalItems ?? 0,
+
+    per_page: pagination.per_page ?? pagination.perPage ?? 10,
+
+    current_page: pagination.current_page ?? pagination.page ?? 1,
+
+    last_page: pagination.last_page ?? pagination.totalPages ?? 1
+  };
+};
+
 export interface Response<T> {
   code: number;
   status: boolean;
   message: string;
   data: T;
-  pagination?: {
-    total: number;
-    per_page: number;
-    current_page: number;
-    last_page: number;
-  };
+  pagination?: any;
 }
 
 export interface UseServiceReturnType<T, P extends any[]> {
@@ -48,7 +57,9 @@ export default function useService<T, P extends any[]>(serviceMethod: (...params
           data = response.data;
         }
         setData(response.data);
-        setTotalData(response.pagination?.total || 0);
+        const normalizedPagination = normalizePagination(response.pagination);
+
+        setTotalData(normalizedPagination?.total || 0);
         message = response.message;
         code = response.code;
         if (onUnauthorized && code === HttpStatusCode.UNAUTHORIZED) onUnauthorized();

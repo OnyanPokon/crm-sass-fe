@@ -208,8 +208,8 @@ const Recipients = () => {
       <PageExplanation title={strings('recipients')} subTitle={strings('recipients_page_subtitle')} />
       <div className="grid w-full grid-cols-12 gap-4">
         <Card
-          title={<DataTableHeader onStore={onCreate} modul={strings('recipients')} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={{ templateHandler: onDownloadTemplate, importHandler: onImport }} />}
-          className="col-span-8 w-full"
+          title={<DataTableHeader onStore={onCreate} modul={strings('recipients')} onSearch={(values) => setFilterValues({ ...filterValues, search: values })} onImport={{ templateFile: onDownloadTemplate, importHandler: onImport }} />}
+          className="col-span-8 h-fit w-full"
         >
           <Skeleton loading={getAllRecipients.isLoading}>
             <div className="w-full max-w-full overflow-x-auto">

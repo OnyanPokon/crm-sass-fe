@@ -104,7 +104,7 @@ const Messages = () => {
 
   const buildCron = ({ frequency, time, weekday, startDate, monthDay }) => {
     try {
-      const timeString = typeof time === 'string' ? time : (time ? dayjs(time).format('HH:mm') : '09:00');
+      const timeString = typeof time === 'string' ? time : time ? dayjs(time).format('HH:mm') : '09:00';
       const [hourStr, minuteStr] = (timeString || '09:00').split(':');
       const H = parseInt(hourStr || '9', 10);
       const M = parseInt(minuteStr || '0', 10);
@@ -118,7 +118,7 @@ const Messages = () => {
           return `0 ${M} ${H} * * ${dow}`;
         }
         case 'MONTHLY': {
-          const day = monthDay && dayjs(monthDay).isValid() ? dayjs(monthDay).date() : (dayjs(startDate).isValid() ? dayjs(startDate).date() : 1);
+          const day = monthDay && dayjs(monthDay).isValid() ? dayjs(monthDay).date() : dayjs(startDate).isValid() ? dayjs(startDate).date() : 1;
           return `0 ${M} ${H} ${day} * *`;
         }
         default:
@@ -176,7 +176,7 @@ const Messages = () => {
               { label: strings('fri') || 'Fri', value: 'FRI' },
               { label: strings('sat') || 'Sat', value: 'SAT' }
             ],
-            renderIf: (vals) => (vals?.repeat_frequency) === 'WEEKLY'
+            renderIf: (vals) => vals?.repeat_frequency === 'WEEKLY'
           },
           {
             label: strings('repeat_time') || 'Time',
@@ -188,7 +188,7 @@ const Messages = () => {
             label: strings('monthly_day') || 'Month Day',
             name: 'repeat_month_day',
             type: InputType.DATE,
-            renderIf: (vals) => (vals?.repeat_frequency) === 'MONTHLY'
+            renderIf: (vals) => vals?.repeat_frequency === 'MONTHLY'
           }
         );
         break;

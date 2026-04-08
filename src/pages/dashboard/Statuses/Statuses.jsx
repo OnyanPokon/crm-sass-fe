@@ -1,7 +1,7 @@
 import { DataTable, DataTableHeader, PageExplanation, PageSkeleton } from '@/components';
 import { useCrudModal, useNotification, usePagination, useService } from '@/hooks';
 import { AudioOutlined, DeleteOutlined, ExclamationOutlined, FileImageOutlined, FileOutlined, FontSizeOutlined, VideoCameraOutlined, ThunderboltOutlined, ClockCircleOutlined, ScheduleOutlined } from '@ant-design/icons';
-import { Button, Card, Image, Skeleton, Space } from 'antd';
+import { Button, Card, Skeleton, Space } from 'antd';
 import React from 'react';
 import { PhonesService, StatusesService } from '@/services';
 import { InputType } from '@/constants';
@@ -11,9 +11,12 @@ import strings from '@/utils/strings';
 import { getLanguage } from '@/utils/strings';
 import { STATUS_TYPES, STATUS_STATUS, MESSAGE_TYPE } from '@/consts/Status';
 import StatusBadge from '@/components/dashboard/StatusBadge';
+import { dummyDataStatus } from '@/data/dummyData';
+import { useNavigate } from 'react-router-dom';
 
 const Statuses = () => {
   const modal = useCrudModal();
+  const navigate = useNavigate();
   const { success, error } = useNotification();
   const { execute, ...getAllStatuses } = useService(StatusesService.getAll);
   const { execute: fetchAllPhones, ...getAllPhones } = useService(PhonesService.getAll);
@@ -33,7 +36,8 @@ const Statuses = () => {
     fetchAllPhones();
   }, [fetchAllPhones, fetchStatuses]);
 
-  const statuses = getAllStatuses.data ?? [];
+  // const statuses = getAllStatuses.data ?? [];
+  const dummyStatus = dummyDataStatus;
   const phones = getAllPhones.data ?? [];
 
   const menuItems = [
@@ -69,72 +73,84 @@ const Statuses = () => {
       data: {
         content: (
           <div className="mt-4 flex items-start justify-center gap-x-4">
-            <Card className="h-full w-full" hoverable onClick={() => {
-              modal.show.paragraph({
-                data: {
-                  content: (
-                    <div className="mt-4 flex items-start justify-center gap-x-4">
-                      {menuItems.map((mi) => (
-                        <Card key={mi.key} className="h-full w-full" hoverable onClick={() => onCreate(mi.key, 'instant')}>
-                          <div className="flex h-full flex-col items-center justify-center gap-y-2">
-                            {mi.icon}
-                            <span className="text-sm font-semibold">{mi.label}</span>
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
-                  )
-                }
-              });
-            }}>
+            <Card
+              className="h-full w-full"
+              hoverable
+              onClick={() => {
+                modal.show.paragraph({
+                  data: {
+                    content: (
+                      <div className="mt-4 flex items-start justify-center gap-x-4">
+                        {menuItems.map((mi) => (
+                          <Card key={mi.key} className="h-full w-full" hoverable onClick={() => onCreate(mi.key, 'instant')}>
+                            <div className="flex h-full flex-col items-center justify-center gap-y-2">
+                              {mi.icon}
+                              <span className="text-sm font-semibold">{mi.label}</span>
+                            </div>
+                          </Card>
+                        ))}
+                      </div>
+                    )
+                  }
+                });
+              }}
+            >
               <div className="flex h-full flex-col items-center justify-center gap-y-2">
                 <ThunderboltOutlined className="mb-2 text-3xl" />
                 <span className="text-sm font-semibold">{strings('instant')}</span>
                 <small className="text-center text-gray-500">{strings('send_now')}</small>
               </div>
             </Card>
-            <Card className="h-full w-full" hoverable onClick={() => {
-              modal.show.paragraph({
-                data: {
-                  content: (
-                    <div className="mt-4 flex items-start justify-center gap-x-4">
-                      {menuItems.map((mi) => (
-                        <Card key={mi.key} className="h-full w-full" hoverable onClick={() => onCreate(mi.key, 'terjadwal')}>
-                          <div className="flex h-full flex-col items-center justify-center gap-y-2">
-                            {mi.icon}
-                            <span className="text-sm font-semibold">{mi.label}</span>
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
-                  )
-                }
-              });
-            }}>
+            <Card
+              className="h-full w-full"
+              hoverable
+              onClick={() => {
+                modal.show.paragraph({
+                  data: {
+                    content: (
+                      <div className="mt-4 flex items-start justify-center gap-x-4">
+                        {menuItems.map((mi) => (
+                          <Card key={mi.key} className="h-full w-full" hoverable onClick={() => onCreate(mi.key, 'terjadwal')}>
+                            <div className="flex h-full flex-col items-center justify-center gap-y-2">
+                              {mi.icon}
+                              <span className="text-sm font-semibold">{mi.label}</span>
+                            </div>
+                          </Card>
+                        ))}
+                      </div>
+                    )
+                  }
+                });
+              }}
+            >
               <div className="flex h-full flex-col items-center justify-center gap-y-2">
                 <ClockCircleOutlined className="mb-2 text-3xl" />
                 <span className="text-sm font-semibold">{strings('scheduled')}</span>
                 <small className="text-center text-gray-500">{strings('send_later')}</small>
               </div>
             </Card>
-            <Card className="h-full w-full" hoverable onClick={() => {
-              modal.show.paragraph({
-                data: {
-                  content: (
-                    <div className="mt-4 flex items-start justify-center gap-x-4">
-                      {menuItems.map((mi) => (
-                        <Card key={mi.key} className="h-full w-full" hoverable onClick={() => onCreate(mi.key, 'rentang')}>
-                          <div className="flex h-full flex-col items-center justify-center gap-y-2">
-                            {mi.icon}
-                            <span className="text-sm font-semibold">{mi.label}</span>
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
-                  )
-                }
-              });
-            }}>
+            <Card
+              className="h-full w-full"
+              hoverable
+              onClick={() => {
+                modal.show.paragraph({
+                  data: {
+                    content: (
+                      <div className="mt-4 flex items-start justify-center gap-x-4">
+                        {menuItems.map((mi) => (
+                          <Card key={mi.key} className="h-full w-full" hoverable onClick={() => onCreate(mi.key, 'rentang')}>
+                            <div className="flex h-full flex-col items-center justify-center gap-y-2">
+                              {mi.icon}
+                              <span className="text-sm font-semibold">{mi.label}</span>
+                            </div>
+                          </Card>
+                        ))}
+                      </div>
+                    )
+                  }
+                });
+              }}
+            >
               <div className="flex h-full flex-col items-center justify-center gap-y-2">
                 <ScheduleOutlined className="mb-2 text-3xl" />
                 <span className="text-sm font-semibold">{strings('recurring')}</span>
@@ -149,7 +165,7 @@ const Statuses = () => {
 
   const buildCron = ({ frequency, time, weekday, startDate, monthDay }) => {
     try {
-      const timeString = typeof time === 'string' ? time : (time ? dayjs(time).format('HH:mm') : '09:00');
+      const timeString = typeof time === 'string' ? time : time ? dayjs(time).format('HH:mm') : '09:00';
       const [hourStr, minuteStr] = (timeString || '09:00').split(':');
       const H = parseInt(hourStr || '9', 10);
       const M = parseInt(minuteStr || '0', 10);
@@ -163,7 +179,7 @@ const Statuses = () => {
           return `0 ${M} ${H} * * ${dow}`;
         }
         case 'MONTHLY': {
-          const day = monthDay && dayjs(monthDay).isValid() ? dayjs(monthDay).date() : (dayjs(startDate).isValid() ? dayjs(startDate).date() : 1);
+          const day = monthDay && dayjs(monthDay).isValid() ? dayjs(monthDay).date() : dayjs(startDate).isValid() ? dayjs(startDate).date() : 1;
           return `0 ${M} ${H} ${day} * *`;
         }
         default:
@@ -218,14 +234,7 @@ const Statuses = () => {
           type: InputType.UPLOAD,
           max: 1,
           beforeUpload: () => false,
-          accept:
-            contentType === MESSAGE_TYPE.IMAGE
-              ? ['.png', '.jpg', '.jpeg']
-              : contentType === MESSAGE_TYPE.VIDEO
-              ? ['.mp4', '.mov', '.mkv']
-              : contentType === MESSAGE_TYPE.VOICE
-              ? ['.mp3', '.wav', '.ogg']
-              : ['.pdf', '.doc', '.docx', '.txt']
+          accept: contentType === MESSAGE_TYPE.IMAGE ? ['.png', '.jpg', '.jpeg'] : contentType === MESSAGE_TYPE.VIDEO ? ['.mp4', '.mov', '.mkv'] : contentType === MESSAGE_TYPE.VOICE ? ['.mp3', '.wav', '.ogg'] : ['.pdf', '.doc', '.docx', '.txt']
         }
       );
     }
@@ -274,7 +283,7 @@ const Statuses = () => {
             { label: strings('fri') || 'Fri', value: 'FRI' },
             { label: strings('sat') || 'Sat', value: 'SAT' }
           ],
-          renderIf: (vals) => (vals?.repeat_frequency) === 'WEEKLY'
+          renderIf: (vals) => vals?.repeat_frequency === 'WEEKLY'
         },
         {
           label: strings('repeat_time') || 'Time',
@@ -286,7 +295,7 @@ const Statuses = () => {
           label: strings('monthly_day') || 'Month Day',
           name: 'repeat_month_day',
           type: InputType.DATE,
-          renderIf: (vals) => (vals?.repeat_frequency) === 'MONTHLY'
+          renderIf: (vals) => vals?.repeat_frequency === 'MONTHLY'
         }
       );
     }
@@ -296,8 +305,7 @@ const Statuses = () => {
       formFields: fields,
       onSubmit: async (values) => {
         const file = values.file?.file ?? null;
-        const bgColor =
-          typeof values.backgroundColor === 'string' ? values.backgroundColor : values.backgroundColor?.toHexString?.() || undefined;
+        const bgColor = typeof values.backgroundColor === 'string' ? values.backgroundColor : values.backgroundColor?.toHexString?.() || undefined;
         const body = {
           name: values.name,
           contentType,
@@ -305,10 +313,7 @@ const Statuses = () => {
           status: STATUS_STATUS.PENDING,
           isActive: true,
           phoneId: values.phoneId,
-          payload:
-            contentType === MESSAGE_TYPE.TEXT
-              ? { text: values.text, ...(bgColor ? { backgroundColor: bgColor } : {}), _type: MESSAGE_TYPE.TEXT }
-              : { caption: values.caption, _type: contentType }
+          payload: contentType === MESSAGE_TYPE.TEXT ? { text: values.text, ...(bgColor ? { backgroundColor: bgColor } : {}), _type: MESSAGE_TYPE.TEXT } : { caption: values.caption, _type: contentType }
         };
 
         if (values.scheduleAt) body.scheduleAt = dayjs(values.scheduleAt).toISOString();
@@ -342,35 +347,51 @@ const Statuses = () => {
   const column = [
     {
       title: strings('name'),
-      dataIndex: 'nama',
-      sorter: (a, b) => a.nama.length - b.nama.length,
+      dataIndex: 'name',
+      sorter: (a, b) => a.name.localeCompare(b.name),
       searchable: true
     },
     {
       title: strings('type'),
-      dataIndex: 'tipe',
-      sorter: (a, b) => a.tipe.length - b.tipe.length,
-      searchable: true
+      dataIndex: 'type',
+      sorter: (a, b) => a.type.localeCompare(b.type),
+      searchable: true,
+      render: (type) => <StatusBadge color={type === 'INSTANT' ? 'blue' : 'orange'} text={type} />
+    },
+    {
+      title: strings('status'),
+      dataIndex: 'status',
+      sorter: (a, b) => a.status.localeCompare(b.status),
+      searchable: true,
+      render: (status) => {
+        const colorMap = {
+          SENT: 'green',
+          PENDING: 'yellow',
+          FAILED: 'red'
+        };
+
+        return <StatusBadge color={colorMap[status] || 'red'} text={status} />;
+      }
     },
     {
       title: strings('active'),
-      dataIndex: 'is_active',
+      dataIndex: 'isActive',
       searchable: false,
-      render: (_, record) => (record.is_active ? <StatusBadge color="green" text={strings('active')} /> : <StatusBadge color="gray" text={strings('inactive')} />)
+      render: (isActive) => (isActive ? <StatusBadge color="green" text={strings('active')} /> : <StatusBadge color="gray" text={strings('inactive')} />)
     },
     {
-      title: strings('start_date'),
-      dataIndex: 'tanggal_mulai',
-      sorter: (a, b) => a.tanggal_mulai.length - b.tanggal_mulai.length,
+      title: strings('created_at'),
+      dataIndex: 'createdAt',
+      sorter: (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
       searchable: true,
-      render: (record) => (record ? dateFormatter(record) : '-')
+      render: (value) => (value ? dateFormatter(value) : '-')
     },
     {
-      title: strings('end_date'),
-      dataIndex: 'tanggal_berakhir',
-      sorter: (a, b) => a.tanggal_berakhir.length - b.tanggal_berakhir.length,
+      title: strings('scheduled_at'),
+      dataIndex: 'scheduledAt',
+      sorter: (a, b) => new Date(a.scheduledAt || 0) - new Date(b.scheduledAt || 0),
       searchable: true,
-      render: (record) => (record ? dateFormatter(record) : '-')
+      render: (value) => (value ? dateFormatter(value) : '-')
     },
     {
       title: strings('action'),
@@ -382,63 +403,64 @@ const Statuses = () => {
             variant="outlined"
             color="primary"
             onClick={() => {
-              let data = [
-                {
-                  key: 'nama',
-                  label: strings('name'),
-                  children: record.nama
-                },
-                {
-                  key: 'tipe',
-                  label: strings('type'),
-                  children: record.tipe
-                },
-                {
-                  key: 'konten',
-                  label: strings('content'),
-                  children: record.konten
-                },
-                {
-                  key: 'tanggal_mulai',
-                  label: strings('start_date'),
-                  children: dateFormatter(record.tanggal_mulai)
-                },
-                {
-                  key: 'tanggal_berakhir',
-                  label: strings('end_date'),
-                  children: dateFormatter(record.tanggal_berakhir)
-                }
-              ];
+              navigate(window.location.pathname + '/' + record.id + '/detail');
+              // let data = [
+              //   {
+              //     key: 'nama',
+              //     label: strings('name'),
+              //     children: record.nama
+              //   },
+              //   {
+              //     key: 'tipe',
+              //     label: strings('type'),
+              //     children: record.tipe
+              //   },
+              //   {
+              //     key: 'konten',
+              //     label: strings('content'),
+              //     children: record.konten
+              //   },
+              //   {
+              //     key: 'tanggal_mulai',
+              //     label: strings('start_date'),
+              //     children: dateFormatter(record.tanggal_mulai)
+              //   },
+              //   {
+              //     key: 'tanggal_berakhir',
+              //     label: strings('end_date'),
+              //     children: dateFormatter(record.tanggal_berakhir)
+              //   }
+              // ];
 
-              switch (record.tipe) {
-                case 'image':
-                  data.push({
-                    key: 'file',
-                    label: strings('file'),
-                    children: <Image src={record.image} />
-                  });
-                  break;
-                case 'video':
-                  data.push({
-                    key: 'file',
-                    label: strings('file'),
-                    children: <video src={record.file} controls style={{ width: '100%', maxHeight: 400, borderRadius: 8 }} />
-                  });
-                  break;
+              // switch (record.tipe) {
+              //   case 'image':
+              //     data.push({
+              //       key: 'file',
+              //       label: strings('file'),
+              //       children: <Image src={record.image} />
+              //     });
+              //     break;
+              //   case 'video':
+              //     data.push({
+              //       key: 'file',
+              //       label: strings('file'),
+              //       children: <video src={record.file} controls style={{ width: '100%', maxHeight: 400, borderRadius: 8 }} />
+              //     });
+              //     break;
 
-                case 'audio':
-                  data.push({
-                    key: 'file',
-                    label: strings('file'),
-                    children: <audio src={record.file} controls style={{ width: '100%' }} />
-                  });
-                  break;
-              }
+              //   case 'audio':
+              //     data.push({
+              //       key: 'file',
+              //       label: strings('file'),
+              //       children: <audio src={record.file} controls style={{ width: '100%' }} />
+              //     });
+              //     break;
+              // }
 
-              modal.show.description({
-                title: record.nama,
-                data: data
-              });
+              // modal.show.description({
+              //   title: record.nama,
+              //   data: data
+              // });
             }}
           />
           <Button
@@ -478,7 +500,7 @@ const Statuses = () => {
         <Card className="col-span-12 w-full" title={<DataTableHeader modul={strings('statuses')} onStore={openCreateFlow} />}>
           <Skeleton loading={getAllStatuses.isLoading}>
             <div className="w-full max-w-full overflow-x-auto">
-              <DataTable data={statuses} columns={column} loading={getAllStatuses.isLoading} pagination={pagination} />
+              <DataTable data={dummyStatus} columns={column} loading={getAllStatuses.isLoading} pagination={pagination} />
             </div>
           </Skeleton>
         </Card>

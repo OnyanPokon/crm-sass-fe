@@ -8,7 +8,7 @@ import { RouterProvider } from 'react-router';
 import './index.css';
 import { flattenLandingLinks } from './utils/landingLink';
 import { Notfound } from './pages/result';
-import { FlowRecipients, Inbox, ManageBroadcast, RecipientMessages, SubTemplates, TemplateMessageItems, TemplateMessages } from './pages/dashboard';
+import { FlowRecipients, Inbox, ManageBroadcast, RecipientMessages, StatusesDetail, SubTemplates, TemplateMessageItems, TemplateMessages } from './pages/dashboard';
 import FlowCanvas from './pages/dashboard/Flows/FlowCanvas';
 
 function App() {
@@ -65,7 +65,8 @@ function App() {
             { path: '/dashboard/template_messages/:templateMessageId', element: <TemplateMessageItems /> },
             { path: '/dashboard/flows/:flowId', element: <FlowCanvas /> },
             { path: '/dashboard/flows/:flowId/recipients', element: <FlowRecipients /> },
-            { path: '/dashboard/broadcast/:messageId/recipients', element: <RecipientMessages /> }
+            { path: '/dashboard/broadcast/:messageId/recipients', element: <RecipientMessages /> },
+            { path: '/dashboard/statuses/:statusId/detail', element: <StatusesDetail /> }
           ]
         },
         {

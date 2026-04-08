@@ -92,8 +92,7 @@ const strings = {
     copy_id: 'Copy ID',
     failed_to_read_file: 'Failed to read Excel file',
     template_downloaded_successfully: 'Template downloaded successfully',
-    failed_to_download_template: 'Failed to download template'
-    ,
+    failed_to_download_template: 'Failed to download template',
     description: 'Description',
     template_messages_page_subtitle: 'Create and manage message templates to accelerate communications with audiences.',
     template_message_items_page_subtitle: 'Manage template message items (text, image, video, document) and attachments.',
@@ -104,10 +103,8 @@ const strings = {
     file: 'File',
     data_item: 'Item Data',
     delete_attachment: 'Delete Attachment',
-    draft_template_message: 'Draft Template Message'
-    ,
-    attachment_type: 'Attachment Type'
-    ,
+    draft_template_message: 'Draft Template Message',
+    attachment_type: 'Attachment Type',
     broadcast: 'Broadcast',
     broadcasts_page_subtitle: 'Manage broadcast campaigns and promote important information to many recipients.',
     instant: 'Instant',
@@ -129,15 +126,14 @@ const strings = {
     thu: 'Thu',
     fri: 'Fri',
     sat: 'Sat',
-    type: 'Type'
-    ,
+    type: 'Type',
     active: 'Active',
-    inactive: 'Inactive'
-    ,
+    inactive: 'Inactive',
     created_at: 'Created At',
     updated_at: 'Updated At',
     maintenance: 'Maintenance',
-    maintenance_message: 'This feature is under maintenance. Please check back later.'
+    maintenance_message: 'This feature is under maintenance. Please check back later.',
+    sent_schedule: 'Sent Schedule'
   },
   id: {
     accepted_file_types_s: 'Tipe file yang diterima: $1',
@@ -232,8 +228,7 @@ const strings = {
     copy_id: 'Salin Id',
     failed_to_read_file: 'Gagal membaca file Excel',
     template_downloaded_successfully: 'Template berhasil diunduh',
-    failed_to_download_template: 'Gagal mengunduh template'
-    ,
+    failed_to_download_template: 'Gagal mengunduh template',
     description: 'Deskripsi',
     template_messages_page_subtitle: 'Buat dan kelola template pesan untuk mempercepat komunikasi dengan audiens.',
     template_message_items_page_subtitle: 'Kelola item template pesan (teks, gambar, video, dokumen) dan lampirannya.',
@@ -244,10 +239,8 @@ const strings = {
     file: 'File',
     data_item: 'Data Item',
     delete_attachment: 'Hapus Lampiran',
-    draft_template_message: 'Draft Template Pesan'
-    ,
-    attachment_type: 'Tipe Lampiran'
-    ,
+    draft_template_message: 'Draft Template Pesan',
+    attachment_type: 'Tipe Lampiran',
     broadcast: 'Broadcast',
     broadcasts_page_subtitle: 'Kelola kampanye pesan siaran dan promosikan informasi penting ke banyak penerima sekaligus.',
     instant: 'Instan',
@@ -269,17 +262,16 @@ const strings = {
     thu: 'Kam',
     fri: 'Jum',
     sat: 'Sab',
-    type: 'Tipe'
-    ,
+    type: 'Tipe',
     active: 'Aktif',
-    inactive: 'Tidak Aktif'
-    ,
+    inactive: 'Tidak Aktif',
     created_at: 'Dibuat Pada',
     updated_at: 'Diperbarui Pada',
     maintenance: 'Pemeliharaan',
-    maintenance_message: 'Fitur ini sedang dalam pemeliharaan. Silakan coba lagi nanti.'
+    maintenance_message: 'Fitur ini sedang dalam pemeliharaan. Silakan coba lagi nanti.',
+    sent_schedule: 'Jadwal Kirim'
   }
 } as const;
 
 export default strings;
-export type stringsMap = typeof strings['en'];
+export type stringsMap = (typeof strings)['en'];

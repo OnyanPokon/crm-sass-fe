@@ -49,7 +49,7 @@ export default class RecipientsService {
   }
 
   static async importFile(file, lang = '') {
-    return await api.post('/recipient/import', { file: { file }, headers: { 'x-lang': lang } });
+    return await api.post('/recipient/import', { data: {}, file: { file: file }, headers: { 'x-lang': lang } });
   }
 
   /**

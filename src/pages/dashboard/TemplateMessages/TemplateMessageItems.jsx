@@ -87,6 +87,7 @@ const TemplateMessageItems = () => {
               <>
                 {att.tipe === AttachmentTypes.IMAGE && (
                   <div className="w-fit rounded-md border border-blue-500 p-2">
+                    {console.log(att)}
                     <Image width={160} src={att.file} />
                   </div>
                 )}
@@ -234,26 +235,44 @@ const TemplateMessageItems = () => {
             )}
           </div>
         </div>
- 
+
         <div className="grid grid-cols-12 gap-4">
-          <Card className="col-span-12 bg-slate-50" title={<Typography.Title level={5} style={{ margin: 0 }}>{strings('add')}</Typography.Title>}>
+          <Card
+            className="col-span-12 bg-slate-50"
+            title={
+              <Typography.Title level={5} style={{ margin: 0 }}>
+                {strings('add')}
+              </Typography.Title>
+            }
+          >
             <Button icon={<FileAddOutlined />} variant="outlined" color="primary" onClick={onCreateItem}>
               {strings('add_s', 'Template Item')}
             </Button>
           </Card>
-          <Card className="col-span-12 h-fit w-full bg-slate-50" title={<Typography.Title level={5} style={{ margin: 0 }}>{strings('template_message_items_page_subtitle')}</Typography.Title>}>
+          <Card
+            className="col-span-12 h-fit w-full bg-slate-50"
+            title={
+              <Typography.Title level={5} style={{ margin: 0 }}>
+                {strings('template_message_items_page_subtitle')}
+              </Typography.Title>
+            }
+          >
             {!items?.length ? (
               <Empty />
             ) : (
-              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
-                if (!over || active.id === over.id) return;
-                setItems((prev) => {
-                  const oldIndex = prev.findIndex((i) => i.id === active.id);
-                  const newIndex = prev.findIndex((i) => i.id === over.id);
-                  if (oldIndex === -1 || newIndex === -1) return prev;
-                  return arrayMove(prev, oldIndex, newIndex);
-                });
-              }}>
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={({ active, over }) => {
+                  if (!over || active.id === over.id) return;
+                  setItems((prev) => {
+                    const oldIndex = prev.findIndex((i) => i.id === active.id);
+                    const newIndex = prev.findIndex((i) => i.id === over.id);
+                    if (oldIndex === -1 || newIndex === -1) return prev;
+                    return arrayMove(prev, oldIndex, newIndex);
+                  });
+                }}
+              >
                 <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
                   <div className="flex flex-col gap-y-2">
                     {items.map((itm) => (
